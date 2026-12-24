@@ -11,6 +11,7 @@ Only Python standard library is required (Python 3.10+).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -112,6 +113,14 @@ def full_url(cfg: dict, path: str) -> str:
     if path.startswith("http://") or path.startswith("https://"):
         return path
     return cfg["siteUrl"].rstrip("/") + "/" + path.lstrip("/")
+
+
+def asset_version(rel_path: str) -> str:
+    """Short content hash so immutable /assets/* URLs bust cache on every change."""
+    try:
+        return hashlib.sha1((ROOT / rel_path.lstrip("/")).read_bytes()).hexdigest()[:10]
+    except OSError:
+        return ""
 
 
 def load_json(path: Path):
@@ -998,7 +1007,7 @@ def render_page(
             head_parts.append(f'<meta property="article:modified_time" content="{attr(modified_time)}">')
     head_parts.extend([
         '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">',
-        '<link rel="stylesheet" href="/assets/style.css">',
+        f'<link rel="stylesheet" href="/assets/style.css?v={asset_version("/assets/style.css")}">',
         '<link rel="alternate" type="application/rss+xml" title="오늘의픽 RSS" href="/rss.xml">',
         '<link rel="alternate" type="application/feed+json" title="오늘의픽 JSON Feed" href="/feed.json">',
     ])
@@ -1014,7 +1023,7 @@ def render_page(
 {site_header(cfg, active=active, exact=active_exact)}
 {main_html}
 {site_footer(cfg)}
-<script src="/assets/app.js" defer></script>
+<script src="/assets/app.js?v={asset_version('/assets/app.js')}" defer></script>
 </body>
 </html>
 """
