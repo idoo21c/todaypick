@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="무선 핸디 청소기 쿠팡 토스 가격 비교 자체 제작 카드 예시">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3ea"/>
+      <stop offset="1" stop-color="#ffe2d2"/>
+    </linearGradient>
+    <linearGradient id="pill1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7a4d"/>
+      <stop offset="1" stop-color="#e8471d"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="24" fill="url(#bg1)"/>
+  <circle cx="588" cy="54" r="78" fill="#ffd3bd" opacity="0.7"/>
+  <circle cx="56" cy="330" r="96" fill="#ffd3bd" opacity="0.45"/>
+  <rect x="28" y="26" width="238" height="34" rx="17" fill="url(#pill1)"/>
+  <text x="46" y="49" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="15" font-weight="800" fill="#ffffff">오늘의픽 · 오늘만 특가 (예시)</text>
+  <text x="32" y="112" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="34" font-weight="900" fill="#17181c">무선 핸디 청소기</text>
+  <text x="32" y="144" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="16" font-weight="700" fill="#6a6f7d">연말 대청소·차량 틈새까지 가볍게</text>
+  <rect x="32" y="172" width="276" height="112" rx="18" fill="#ffffff" stroke="#ffd0bd" stroke-width="2"/>
+  <text x="52" y="206" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#bd3610">쿠팡 파트너스</text>
+  <text x="52" y="246" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="30" font-weight="900" fill="#17181c">39,900원</text>
+  <text x="52" y="270" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="12" font-weight="600" fill="#8a8f9c">정가 49,900원 · 로켓배송 (예시)</text>
+  <rect x="332" y="172" width="276" height="112" rx="18" fill="#13213c"/>
+  <rect x="486" y="186" width="102" height="26" rx="13" fill="#0b8f6a"/>
+  <text x="500" y="204" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="12" font-weight="800" fill="#ffffff">3,000원 저렴</text>
+  <text x="352" y="206" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#9fc0ff">토스쇼핑 쉐어링크</text>
+  <text x="352" y="246" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="30" font-weight="900" fill="#ffffff">36,900원</text>
+  <text x="352" y="270" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="12" font-weight="600" fill="#b8c4da">정가 49,900원 · 무료배송 (예시)</text>
+  <rect x="32" y="306" width="576" height="30" rx="15" fill="#ffffff" opacity="0.75"/>
+  <text x="48" y="326" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#7a5b4b">오늘의픽 자체 제작 비교 카드입니다. 실제 상품 이미지가 아니며 가격은 예시입니다.</text>
+</svg>

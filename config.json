@@ -1,0 +1,43 @@
+{
+  "siteName": "오늘의픽",
+  "siteNameEn": "TodayPick",
+  "brandName": "오늘의픽 (TodayPick)",
+  "siteUrl": "https://todaypick.example",
+  "tagline": "매일 아침, 쿠팡×토스 가격을 나란히 비교해 사기 좋은 것만 고르는 데일리 픽",
+  "description": "쿠팡 파트너스와 토스쇼핑 쉐어링크의 오늘만 특가·베스트·스테디·시즌 상품을 나란히 비교하고, 지금 사기 좋은 이유와 추천 대상을 정리하는 데일리 쇼핑 블로그입니다.",
+  "lang": "ko",
+  "locale": "ko_KR",
+  "author": "오늘의픽 편집부",
+  "contactEmail": "contact@todaypick.example",
+  "disclosureText": "이 게시물은 쿠팡 파트너스 및 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+  "coupangChannelNote": "쿠팡 파트너스 개인(비사업자) 계정으로 활동합니다. 발급받은 채널명을 확정하면 이 문구를 실제 채널명으로 바꿔 주세요.",
+  "tossNote": "토스쇼핑 쉐어링크 비사업자(개인) 계정으로 활동합니다. 2027년 1월 지급분부터 원천세 2.2%가 적용될 예정이며, 정산명세서의 최신 공지를 확인합니다.",
+  "indexNowKey": "REPLACE_WITH_INDEXNOW_KEY",
+  "ogImage": "/assets/img/og-default.png",
+  "ogImageWidth": 1200,
+  "ogImageHeight": 630,
+  "defaultRobots": "index, follow, max-image-preview:large",
+  "categories": {
+    "deals": {
+      "name": "오늘만 특가",
+      "description": "오늘 하루 또는 짧은 기간 동안만 할인하는 상품을 놓치지 않게 정리합니다. 쿠팡과 토스쇼핑의 실제 판매가를 나란히 비교합니다.",
+      "color": "#ff6a3d"
+    },
+    "best": {
+      "name": "베스트",
+      "description": "최근 판매량과 후기가 꾸준히 쌓이는 인기 상품만 모았습니다. 왜 많은 사람이 고르는지, 단점은 없는지 함께 봅니다.",
+      "color": "#2563eb"
+    },
+    "steady": {
+      "name": "스테디",
+      "description": "유행이 지나도 계속 찾게 되는 생필품·가전·주방템처럼 오래 팔리는 스테디셀러를 검증합니다.",
+      "color": "#0f9d76"
+    },
+    "season": {
+      "name": "시즌 픽",
+      "description": "계절과 시즌 이벤트에 맞춰 지금 필요해지는 상품을 미리 정리합니다. 설날·여름가전·난방·캠핑 등.",
+      "color": "#8b5cf6"
+    }
+  },
+  "categoryOrder": ["deals", "best", "steady", "season"]
+}

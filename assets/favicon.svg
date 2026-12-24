@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="오늘의픽">
+  <rect width="64" height="64" rx="16" fill="#ff5a2c"/>
+  <path d="M32 10l5.2 13.2L51 28l-13.8 4.8L32 46l-5.2-13.2L13 28l13.8-4.8L32 10z" fill="#ffffff"/>
+  <circle cx="46.5" cy="17.5" r="3.5" fill="#ffd9cc"/>
+  <rect x="16" y="50" width="32" height="4" rx="2" fill="#ffffff" opacity="0.85"/>
+</svg>
