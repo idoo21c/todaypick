@@ -144,6 +144,27 @@ python3 -m http.server 8787 --directory dist   # 로컬 미리보기 → http://
 - 방법 ②: `assets/img/sample-card-*.svg`처럼 **오늘의픽이 직접 만든 비교 카드 / 텍스트 UI** 사용 (권장)
 - 상품 카드마다 HTML 주석으로 이미지 가이드 체크가 자동 삽입됩니다.
 
+### v2 고자극 상품 카드 — JSON 선택 필드 (넣으면 자동 렌더)
+
+| 위치 | 필드 | 효과 |
+| --- | --- | --- |
+| 글 | `heroHeadline` | 홈 히어로 `<h1>` 훅 (`**강조 문구**` 지원). 없으면 `title` 사용 |
+| 글 | `coverImage` / `coverAlt` / `coverImagePos` | 홈 히어로·홈/카테고리 카드·포스트 상단의 풀블리드 커버 이미지 |
+| 글 | `coverBadges` | 카드·커버 코너 배지 (예: `🔥 최대 3,000원 차`, `⚡ 비교 필수`). 없으면 가격차로 자동 생성 |
+| 글 | `seoTitle` | `<title>`·`og:title` 용 제목 (H1 `title`과 분리) |
+| 글 | `ogImage` | 1200×630 OG 이미지 (없으면 `coverImage` → `config.ogImage`) |
+| 상품 | `image` / `imageAlt` / `imagePos` | 풀블리드 상품 비주얼 히어로 + 좌상단 카테고리/배지 + 우하단 가격차 펀치 배지(`토스 -3,000원 승!`) |
+| 상품 | `category` | 히어로 좌상단 카테고리 칩 |
+| 상품 | `featureHighlights` | 3칸 특징 타일 `[{icon, value, punch}]` — icon은 `bolt` `filter` `clock` `drop` `moon` `cube` `wind` `battery` `sound` `shield` `spark` 또는 이모지 |
+| 상품 | `buyReasons` | "왜 지금 사야 하나" 펀치 박스 체크 포인트 (최대 4개) |
+| 상품 | `skipFor` | "이런 분은 패스!" 대표 문구 (`cons`가 그 아래 목록으로 표시) |
+| 상품 | `recommendedFor` | "딱 이런 분만!" 대표 문구 (`pros`가 그 아래 목록으로 표시) |
+| 상품 | `coupang.fast` / `toss.fast` | 배송 문구에 `로켓·내일·당일·새벽`이 없을 때도 `⚡ 내일 도착` 칩을 켜고 끔 |
+
+- 가격 비교 막대와 `🏆 최저가` / `펀치 배지`는 `coupang.price`·`toss.price`만으로 자동 계산됩니다.
+- 전체 비교표(할인·배송·평점·혜택)는 기본 접힘 `<details>`로 내려가고, 구매 버튼은 좌우 승패 카드에만 들어갑니다(제휴 링크 수 = 상품당 2개 유지).
+- 인라인 `style`(바 너비·object-position)을 쓰므로 `static/_headers` CSP의 `style-src`에 `'unsafe-inline'`이 포함되어 있습니다.
+
 ---
 
 ## 5. 공정위·쿠팡·토스 약관 준수 기본 내장

@@ -4,12 +4,25 @@
   "description": "검색 결과와 SNS 공유 카드에 보일 1~2문장 요약 (120자 내외).",
   "status": "draft",
   "category": "deals",
-  "tags": ["핵심 키워드1", "핵심 키워드2", "가격 비교"],
+  "tags": [
+    "핵심 키워드1",
+    "핵심 키워드2",
+    "가격 비교"
+  ],
   "publishedAt": "2026-12-24T09:00:00+09:00",
   "updatedAt": "2026-12-24T09:00:00+09:00",
   "readingMinutes": 4,
   "affiliate": true,
   "featured": true,
+  "heroHeadline": "강렬한 한 줄 훅 — **핵심 문구**는 굵게 강조 (홈 히어로·카드용, 없으면 title 사용)",
+  "coverImage": "/assets/img/내가-만든-커버.jpg",
+  "ogImage": "/assets/img/내가-만든-og-1200x630.jpg",
+  "coverAlt": "커버 이미지 설명 (오늘의픽 자체 제작, 예시)",
+  "coverImagePos": "50% 58%",
+  "coverBadges": [
+    "🔥 최대 3,000원 차",
+    "⚡ 비교 필수"
+  ],
   "summaryPoints": [
     "상품 A: 쿠팡 판매가 vs 토스 판매가 — 차이와 기준 시점",
     "상품 B: 쿠팡 판매가 vs 토스 판매가 — 차이와 기준 시점",
@@ -29,8 +42,31 @@
       "category": "생활가전",
       "image": "/assets/img/내가-만든-비교카드.svg",
       "imageAlt": "상품 A의 쿠팡·토스 가격을 비교한 오늘의픽 자체 제작 카드",
-      "imageNote": "자체 제작 비교 카드입니다. 토스쇼핑 상품 원본 이미지는 크롭·합성·편집하지 않았습니다.",
+      "imageNote": "오늘의픽이 직접 제작한 스튜디오 콘셉트 이미지(예시)입니다. 토스쇼핑 상품 원본 이미지는 크롭·합성·편집하지 않았습니다.",
       "imageSource": "self-made-card",
+      "imagePos": "50% 45%",
+      "featureHighlights": [
+        {
+          "icon": "bolt",
+          "value": "핵심 수치·키워드 1",
+          "punch": "1줄 펀치 설명 (예시 스펙)"
+        },
+        {
+          "icon": "filter",
+          "value": "핵심 수치·키워드 2",
+          "punch": "1줄 펀치 설명"
+        },
+        {
+          "icon": "clock",
+          "value": "핵심 수치·키워드 3",
+          "punch": "1줄 펀치 설명"
+        }
+      ],
+      "buyReasons": [
+        "왜 지금 사야 하는가 1 — 시즌·상황",
+        "왜 지금 사야 하는가 2 — 가격·구성 (예시 가격)",
+        "왜 지금 사야 하는가 3 — 채널 가격차 (예시 가격)"
+      ],
       "coupang": {
         "price": 39900,
         "listPrice": 49900,
@@ -56,7 +92,8 @@
         "실제 단점 1",
         "실제 단점 2"
       ],
-      "recommendedFor": "이 상품이 맞는 구체적인 대상 (예: 원룸·자취방, 차량 청소)"
+      "recommendedFor": "이 상품이 맞는 구체적인 대상 (예: 원룸·자취방, 차량 청소)",
+      "skipFor": "이런 분은 패스 — 이 상품이 맞지 않는 대상"
     }
   ],
   "sections": [

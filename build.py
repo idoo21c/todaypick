@@ -240,6 +240,96 @@ def brand_mark() -> str:
     )
 
 
+# High-impact product card building blocks (all optional JSON fields — cards render
+# automatically as soon as a post supplies them).
+PRODUCT_ICONS = {
+    "bolt": '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+    "filter": '<path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "drop": '<path d="M12 3c3.5 4.2 6 7.4 6 10.5A6 6 0 0 1 6 13.5C6 10.4 8.5 7.2 12 3z"/>',
+    "moon": '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+    "cube": '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+    "wind": '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/>',
+    "battery": '<rect x="2" y="8" width="17" height="8" rx="2"/><path d="M22 11v2"/>',
+    "sound": '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+    "shield": '<path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/>',
+    "spark": '<path d="M12 3l2 5.5L19.5 10 14 12 12 17.5 10 12 4.5 10 10 8.5 12 3z"/>',
+}
+PLATFORM_SHORT = {"coupang": "쿠팡", "toss": "토스"}
+PLATFORM_FULL = {"coupang": "쿠팡 파트너스", "toss": "토스쇼핑 쉐어링크"}
+PLATFORM_SUBJECT = {"coupang": "쿠팡이", "toss": "토스가"}
+FAST_SHIPPING_TOKENS = ("로켓", "내일", "당일", "새벽", "오늘 도착")
+
+
+def to_num(value) -> float | None:
+    if value is None or value == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def feature_icon(name: str) -> str:
+    key = (name or "").strip()
+    path = PRODUCT_ICONS.get(key) or ICON_PATHS.get(key)
+    if path:
+        return (
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{path}</svg>'
+        )
+    return f'<span class="feature-emoji" aria-hidden="true">{esc(key)}</span>' if key else ""
+
+
+def is_fast_shipping(side: dict) -> bool:
+    if side.get("fast") is True:
+        return True
+    if side.get("fast") is False:
+        return False
+    text = str(side.get("shipping") or "")
+    return any(tok in text for tok in FAST_SHIPPING_TOKENS)
+
+
+def savings_for_product(product: dict) -> dict:
+    """Compare coupang/toss price fields: {"side": "toss"|"coupang"|None, "diff": int|None, "equal": bool}."""
+    cp = to_num((product.get("coupang") or {}).get("price"))
+    ts = to_num((product.get("toss") or {}).get("price"))
+    if cp is None or ts is None:
+        return {"side": None, "diff": None, "equal": False}
+    if cp == ts:
+        return {"side": None, "diff": 0, "equal": True}
+    if ts < cp:
+        return {"side": "toss", "diff": int(round(cp - ts)), "equal": False}
+    return {"side": "coupang", "diff": int(round(ts - cp)), "equal": False}
+
+
+def post_savings(post: dict) -> dict | None:
+    """Biggest price gap across the post's products: {"side": key, "max": int} or None."""
+    best = None
+    for product in post.get("products") or []:
+        info = savings_for_product(product)
+        if info["diff"] and info["diff"] > 0:
+            if best is None or info["diff"] > best["max"]:
+                best = {"side": info["side"], "max": info["diff"]}
+    return best
+
+
+def auto_cover_badges(post: dict) -> list[str]:
+    savings = post_savings(post)
+    badges: list[str] = []
+    if savings:
+        badges.append(f"🔥 최대 {fmt_won(savings['max'])} 차")
+    badges.append("⚡ 비교 필수")
+    return badges
+
+
+def discount_pct(price, list_price) -> int | None:
+    p, lp = to_num(price), to_num(list_price)
+    if p is None or lp is None or lp <= p or lp <= 0:
+        return None
+    return int(round((lp - p) / lp * 100))
+
+
 def site_header(cfg: dict, active: str | None = None, exact: bool = False) -> str:
     links = []
     for key in cfg.get("categoryOrder", list(cfg["categories"].keys())):
@@ -376,15 +466,33 @@ def render_post_card(post: dict, cfg: dict) -> str:
     badges = f'<span class="cat-badge cat-{cat_key}">{esc(cat_name)}</span>'
     if post.get("status", "draft") != "published":
         badges += '<span class="draft-badge">초안</span>'
-    return f"""
-<article class="post-card">
-  <a class="post-card-link" href="/p/{attr(post['slug'])}/">
+    cover = post.get("coverImage")
+    if cover:
+        cover_badges = post.get("coverBadges") or auto_cover_badges(post)
+        punch_html = "".join(f'<span class="thumb-punch">{esc(str(b))}</span>' for b in cover_badges[:2])
+        pos = post.get("coverImagePos")
+        pos_style = f' style="object-position:{attr(pos)}"' if pos else ""
+        thumb_html = f'''
+    <div class="post-card-thumb has-cover thumb-{cat_key}">
+      <img class="post-card-cover" src="{attr(cover)}" alt="{attr(post.get('coverAlt') or post['title'])}" width="640" height="400" loading="lazy" decoding="async"{pos_style}>
+      <span class="thumb-shade" aria-hidden="true"></span>
+      <div class="thumb-top">{badges}</div>
+      <div class="thumb-punch-row">{punch_html}</div>
+    </div>'''
+        meta_html = ""
+    else:
+        thumb_html = f'''
     <div class="post-card-thumb thumb-{cat_key}">
       <span class="thumb-icon" aria-hidden="true">{icon_svg(cat_key)}</span>
       <span class="thumb-label">{esc(cat_name)}<span class="thumb-sub">TODAYPICK</span></span>
-    </div>
+    </div>'''
+        meta_html = f'<div class="post-card-meta">{badges}</div>'
+    return f"""
+<article class="post-card">
+  <a class="post-card-link" href="/p/{attr(post['slug'])}/">
+    {thumb_html}
     <div class="post-card-body">
-      <div class="post-card-meta">{badges}</div>
+      {meta_html}
       <h3>{esc(post['title'])}</h3>
       <p>{esc(post['description'])}</p>
       <div class="post-card-foot">
@@ -447,43 +555,39 @@ def discount_text(price, list_price) -> str:
 def render_product_card(product: dict, post: dict, cfg: dict) -> str:
     cp = product.get("coupang") or {}
     ts = product.get("toss") or {}
-    cp_price, ts_price = cp.get("price"), ts.get("price")
-    cp_best = ts_best = False
-    if cp_price is not None and ts_price is not None:
-        try:
-            if float(cp_price) < float(ts_price):
-                cp_best = True
-            elif float(ts_price) < float(cp_price):
-                ts_best = True
-        except (TypeError, ValueError):
-            pass
+    cp_num, ts_num = to_num(cp.get("price")), to_num(ts.get("price"))
+    is_draft = post.get("status", "draft") != "published"
+    basis = "예시 가격 기준" if is_draft else "작성 시점 기준"
 
-    basis = "예시 가격 기준" if post.get("status", "draft") != "published" else "작성 시점 기준"
-    if cp_price is not None and ts_price is not None:
-        try:
-            diff = int(round(float(cp_price) - float(ts_price)))
-        except (TypeError, ValueError):
-            diff = 0
-        if diff > 0:
-            diff_html = f"<strong>토스쇼핑이 {fmt_won(diff)} 저렴</strong> · {basis}"
-        elif diff < 0:
-            diff_html = f"<strong>쿠팡이 {fmt_won(-diff)} 저렴</strong> · {basis}"
-        else:
-            diff_html = f"<strong>두 채널 판매가 동일</strong> · {basis}"
+    savings = savings_for_product(product)
+    cheaper = savings["side"]
+    diff = savings["diff"]
+    if savings["equal"]:
+        diff_html = f"<strong>두 채널 판매가 동일</strong> · {basis}"
+        punch_html = "동일가 <b>승부!</b>"
+    elif cheaper and diff:
+        diff_html = f"<strong>{PLATFORM_SUBJECT[cheaper]} {fmt_won(diff)} 저렴</strong> · {basis}"
+        punch_html = f"{PLATFORM_SHORT[cheaper]} <b>-{fmt_won(diff)}</b> 승!"
     else:
         diff_html = "판매가·배송비는 구매 전 판매 페이지에서 확인하세요."
+        punch_html = "⚡ 비교 필수"
+
+    max_price = max([v for v in (cp_num, ts_num) if v is not None], default=None)
+
+    def bar_pct(num) -> int:
+        if num is None or not max_price:
+            return 0
+        return max(8, int(round(num / max_price * 100)))
 
     def price_cell(side: dict, is_best: bool) -> str:
         if side.get("price") is None:
             return "—"
         best = '<span class="best-flag">최저가</span>' if is_best else ""
         was = ""
-        if side.get("listPrice") and side.get("price") is not None:
-            try:
-                if float(side["listPrice"]) > float(side["price"]):
-                    was = f'<span class="price-was">정가 {fmt_won(side["listPrice"])}</span>'
-            except (TypeError, ValueError):
-                pass
+        lp = to_num(side.get("listPrice"))
+        p = to_num(side.get("price"))
+        if lp is not None and p is not None and lp > p:
+            was = f'<span class="price-was">정가 {fmt_won(side["listPrice"])}</span>'
         return f'<span class="price-now">{fmt_won(side["price"])}{best}</span>{was}'
 
     def action_cell(side: dict, platform: str) -> str:
@@ -494,6 +598,42 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
             return anchor(url, "쿠팡에서 보기", "btn btn-coupang btn-sm")
         return anchor(url, "토스에서 보기", "btn btn-toss btn-sm")
 
+    def duel_card(key: str, side: dict) -> str:
+        num = to_num(side.get("price"))
+        is_winner = cheaper == key
+        is_fast = is_fast_shipping(side)
+        chips = []
+        if is_winner:
+            chips.append('<span class="chip chip-win">🏆 최저가</span>')
+        if is_fast:
+            chips.append('<span class="chip chip-fast">⚡ 내일 도착</span>')
+        chip_html = f'<span class="duel-chips">{"".join(chips)}</span>' if chips else ""
+        plat_cls = "platform-coupang" if key == "coupang" else "platform-toss"
+        if num is None:
+            price_html = '<strong class="duel-none">—</strong>'
+        else:
+            lp = to_num(side.get("listPrice"))
+            was = f"<s>{fmt_won(side['listPrice'])}</s>" if (lp is not None and lp > num) else ""
+            pct = discount_pct(side.get("price"), side.get("listPrice"))
+            off = f'<span class="duel-off">-{pct}%</span>' if pct else ""
+            price_html = f'<strong>{fmt_won(side["price"])}</strong>{was}{off}'
+        width = bar_pct(num)
+        bar_label = (
+            f'{PLATFORM_SHORT[key]} {fmt_won(side["price"])} · 가격 비교 막대 {width}%'
+            if num is not None else f"{PLATFORM_SHORT[key]} 가격 미확인"
+        )
+        return f"""
+      <div class="duel-card{' is-winner' if is_winner else ''}">
+        <div class="duel-top"><span class="duel-platform {plat_cls}">{PLATFORM_FULL[key]}</span>{chip_html}</div>
+        <div class="duel-price">{price_html}</div>
+        <div class="duel-bar" role="img" aria-label="{attr(bar_label)}"><span style="width:{width}%"></span></div>
+        <dl class="duel-meta">
+          <div><dt>배송</dt><dd>{render_inline(side.get('shipping', '판매 페이지 확인'), cfg)}</dd></div>
+          <div><dt>평점</dt><dd>{render_inline(side.get('rating', '—'), cfg)}</dd></div>
+        </dl>
+        <div class="duel-action">{action_cell(side, key)}</div>
+      </div>"""
+
     cp_link_url = cp.get("url", "")
     ts_link_url = ts.get("url", "")
     cp_placeholder = is_placeholder_url(cp_link_url)
@@ -503,18 +643,74 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
     if cp_placeholder and ts_placeholder:
         dismiss = '<p class="image-note"><strong>초안 안내:</strong> 두 구매 버튼은 자리표시자(PLACEHOLDER) 링크입니다. 실제 발행 전 본인 개인 계정 링크로 교체하세요.</p>'
 
+    badge_text = product.get("badge", "오늘의 픽")
+    rank_raw = product.get("rank")
+    rank_label = f"PICK {int(rank_raw):02d}" if isinstance(rank_raw, int) or (isinstance(rank_raw, str) and rank_raw.isdigit()) else ""
+    top_chips = []
+    if product.get("category"):
+        top_chips.append(f'<span class="hero-chip hero-chip-cat">{esc(product["category"])}</span>')
+    if badge_text:
+        top_chips.append(f'<span class="hero-chip hero-chip-hot">{esc(badge_text)}</span>')
+    if rank_label:
+        top_chips.append(f'<span class="hero-chip hero-chip-rank">{esc(rank_label)}</span>')
+
+    name_html = f"<h3>{esc(product.get('name', '상품 이름'))}</h3>"
     image_src = product.get("image")
     if image_src:
-        thumb_html = (
-            '<div class="product-thumb">'
-            f'<img src="{attr(image_src)}" alt="{attr(product.get("imageAlt") or product.get("name", "상품 이미지"))}" '
-            'width="640" height="360" loading="lazy" decoding="async">'
-            "</div>"
-        )
-        head_class = "product-head"
+        pos = product.get("imagePos")
+        pos_style = f' style="object-position:{attr(pos)}"' if pos else ""
+        hero_html = f"""
+  <div class="product-hero">
+    <img class="product-hero-img" src="{attr(image_src)}" alt="{attr(product.get('imageAlt') or product.get('name', '상품 이미지'))}" width="1200" height="750" loading="lazy" decoding="async"{pos_style}>
+    <div class="product-hero-top">{''.join(top_chips)}</div>
+    <div class="product-hero-bottom">
+      {name_html}
+      <p class="price-diff">{diff_html}</p>
+    </div>
+    <span class="punch-badge">{punch_html}</span>
+  </div>"""
     else:
-        thumb_html = ""
-        head_class = "product-head no-image"
+        hero_html = f"""
+  <div class="product-hero no-image">
+    <div class="product-hero-top">{''.join(top_chips)}</div>
+    <div class="product-hero-bottom">
+      {name_html}
+      <p class="price-diff">{diff_html}</p>
+    </div>
+    <span class="punch-badge">{punch_html}</span>
+  </div>"""
+
+    feature_items = product.get("featureHighlights") or []
+    if feature_items:
+        tiles = []
+        for item in feature_items[:3]:
+            tiles.append(
+                '<div class="feature-tile">'
+                f'<span class="feature-icon" aria-hidden="true">{feature_icon(item.get("icon", ""))}</span>'
+                f'<strong class="feature-value">{render_inline(item.get("value", ""), cfg)}</strong>'
+                f'<span class="feature-punch">{render_inline(item.get("punch", ""), cfg)}</span>'
+                "</div>"
+            )
+        features_html = f'<div class="feature-tiles">{"".join(tiles)}</div>'
+    else:
+        features_html = ""
+
+    reasons = [x for x in (product.get("buyReasons") or []) if x]
+    if reasons:
+        reason_items = "".join(f"<li>{render_inline(x, cfg)}</li>" for x in reasons[:4])
+        reasons_html = (
+            '<section class="buy-reasons" aria-label="구매 이유">'
+            f'<h4>🔥 {render_inline(product.get("buyReasonsTitle") or "왜 지금 사야 하나", cfg)}</h4>'
+            f"<ul>{reason_items}</ul>"
+            "</section>"
+        )
+    else:
+        reasons_html = ""
+
+    pros = "".join(f"<li>{render_inline(x, cfg)}</li>" for x in product.get("pros", []))
+    cons = "".join(f"<li>{render_inline(x, cfg)}</li>" for x in product.get("cons", []))
+    recommend = render_inline(product.get("recommendedFor", ""), cfg) or "—"
+    skip_for = render_inline(product.get("skipFor", ""), cfg)
 
     source = product.get("imageSource", "unspecified")
     guide_comment = (
@@ -524,74 +720,77 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
     )
     image_note = product.get("imageNote") or "상품 이미지는 각 판매처의 이미지 가이드를 따릅니다. 토스쇼핑 원본 이미지는 크롭·합성·편집하지 않습니다."
 
-    pros = "".join(f"<li>{render_inline(x, cfg)}</li>" for x in product.get("pros", []))
-    cons = "".join(f"<li>{render_inline(x, cfg)}</li>" for x in product.get("cons", []))
-    recommend = render_inline(product.get("recommendedFor", ""), cfg)
-
     return f"""
 {guide_comment}
 <article class="product-card" id="product-{attr(product.get('id') or product.get('rank', 'pick'))}">
-  <div class="{head_class}">
-    {thumb_html}
-    <div class="product-info">
-      <span class="badge">{esc(product.get('badge', '오늘의 픽'))}</span>
-      <h3>{esc(product.get('name', '상품 이름'))}</h3>
-      <p class="price-diff">{diff_html}</p>
+  {hero_html}
+  <div class="product-body">
+    {features_html}
+    <section class="price-duel" aria-label="{attr(product.get('name', '상품'))} 쿠팡·토스 가격 비교">
+      {duel_card('coupang', cp)}
+      {duel_card('toss', ts)}
+    </section>
+    {reasons_html}
+    <div class="fit-grid">
+      <div class="fit-box fit-yes">
+        <h4>✅ 딱 이런 분만!</h4>
+        <p class="fit-lead">{recommend}</p>
+        <ul>{pros or '<li>—</li>'}</ul>
+      </div>
+      <div class="fit-box fit-no">
+        <h4>❌ 이런 분은 패스!</h4>
+        {f'<p class="fit-lead">{skip_for}</p>' if skip_for else ''}
+        <ul>{cons or '<li>—</li>'}</ul>
+      </div>
     </div>
+    <details class="spec-details">
+      <summary><span>가격·배송·혜택 전체 비교표 펼쳐보기</span></summary>
+      <div class="spec-body">
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <caption class="sr-only">{esc(product.get('name', ''))} 쿠팡 파트너스와 토스쇼핑 쉐어링크 가격 비교표</caption>
+            <thead>
+              <tr>
+                <th scope="col">구분</th>
+                <th scope="col">쿠팡 파트너스</th>
+                <th scope="col">토스쇼핑 쉐어링크</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">판매가</th>
+                <td>{price_cell(cp, cheaper == 'coupang')}</td>
+                <td>{price_cell(ts, cheaper == 'toss')}</td>
+              </tr>
+              <tr>
+                <th scope="row">할인</th>
+                <td>{esc(discount_text(cp.get('price'), cp.get('listPrice')))}</td>
+                <td>{esc(discount_text(ts.get('price'), ts.get('listPrice')))}</td>
+              </tr>
+              <tr>
+                <th scope="row">배송</th>
+                <td>{render_inline(cp.get('shipping', '판매 페이지 확인'), cfg)}</td>
+                <td>{render_inline(ts.get('shipping', '판매 페이지 확인'), cfg)}</td>
+              </tr>
+              <tr>
+                <th scope="row">평점</th>
+                <td>{render_inline(cp.get('rating', '—'), cfg)}</td>
+                <td>{render_inline(ts.get('rating', '—'), cfg)}</td>
+              </tr>
+              <tr>
+                <th scope="row">혜택</th>
+                <td>{render_inline(cp.get('benefit', '—'), cfg)}</td>
+                <td>{render_inline(ts.get('benefit', '—'), cfg)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+    <p class="image-note">이미지: {render_inline(image_note, cfg)}</p>
+    {dismiss}
   </div>
-  <div class="compare-table-wrap">
-    <table class="compare-table">
-      <caption class="sr-only">{esc(product.get('name', ''))} 쿠팡 파트너스와 토스쇼핑 쉐어링크 가격 비교표</caption>
-      <thead>
-        <tr>
-          <th scope="col">구분</th>
-          <th scope="col">쿠팡 파트너스</th>
-          <th scope="col">토스쇼핑 쉐어링크</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">판매가</th>
-          <td>{price_cell(cp, cp_best)}</td>
-          <td>{price_cell(ts, ts_best)}</td>
-        </tr>
-        <tr>
-          <th scope="row">할인</th>
-          <td>{esc(discount_text(cp.get('price'), cp.get('listPrice')))}</td>
-          <td>{esc(discount_text(ts.get('price'), ts.get('listPrice')))}</td>
-        </tr>
-        <tr>
-          <th scope="row">배송</th>
-          <td>{render_inline(cp.get('shipping', '판매 페이지 확인'), cfg)}</td>
-          <td>{render_inline(ts.get('shipping', '판매 페이지 확인'), cfg)}</td>
-        </tr>
-        <tr>
-          <th scope="row">평점</th>
-          <td>{render_inline(cp.get('rating', '—'), cfg)}</td>
-          <td>{render_inline(ts.get('rating', '—'), cfg)}</td>
-        </tr>
-        <tr>
-          <th scope="row">혜택</th>
-          <td>{render_inline(cp.get('benefit', '—'), cfg)}</td>
-          <td>{render_inline(ts.get('benefit', '—'), cfg)}</td>
-        </tr>
-        <tr>
-          <th scope="row">구매하기</th>
-          <td><div class="table-actions">{action_cell(cp, 'coupang')}</div></td>
-          <td><div class="table-actions">{action_cell(ts, 'toss')}</div></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="product-detail-grid">
-    <div class="pros-box"><h4>장점</h4><ul>{pros or '<li>—</li>'}</ul></div>
-    <div class="cons-box"><h4>단점</h4><ul>{cons or '<li>—</li>'}</ul></div>
-    <div class="recommend-box"><h4>이런 분께 추천</h4><p>{recommend or '—'}</p></div>
-  </div>
-  <p class="image-note">이미지: {render_inline(image_note, cfg)}</p>
-  {dismiss}
 </article>"""
-
 
 def render_compare_section(post: dict, cfg: dict) -> str:
     products = post.get("products") or []
@@ -600,7 +799,7 @@ def render_compare_section(post: dict, cfg: dict) -> str:
     cards = "\n".join(render_product_card(p, post, cfg) for p in products)
     return f"""
 <section class="compare-section" id="compare" aria-labelledby="compare-title">
-  <h2 id="compare-title">쿠팡 vs 토스 가격 비교</h2>
+  <h2 id="compare-title">쿠팡 vs 토스, 누가 더 싼가?</h2>
   <p class="compare-lead">가격·배송·혜택은 작성 시점 기준이며 실시간으로 달라질 수 있습니다. 구매 전 판매 페이지에서 최종 가격과 조건을 확인하세요.</p>
   {cards}
 </section>"""
@@ -667,7 +866,7 @@ def article_schema(post: dict, cfg: dict) -> dict:
     url = full_url(cfg, f"/p/{post['slug']}/")
     published = parse_dt(post.get("publishedAt"))
     updated = parse_dt(post.get("updatedAt") or post.get("publishedAt"))
-    image_path = post.get("ogImage") or cfg.get("ogImage", "/assets/img/og-default.png")
+    image_path = post.get("ogImage") or post.get("coverImage") or cfg.get("ogImage", "/assets/img/og-default.png")
     image_url = image_path if image_path.startswith("http") else cfg["siteUrl"] + image_path
     schema = {
         "@context": "https://schema.org",
@@ -829,17 +1028,53 @@ def sort_posts(posts: list[dict]) -> list[dict]:
     return sorted(posts, key=lambda p: (parse_dt(p.get("publishedAt")), p.get("slug", "")), reverse=True)
 
 
-def build_home(cfg: dict, posts: list[dict]) -> str:
-    ordered = sort_posts(posts)
-    counts = Counter(p["category"] for p in posts)
-    cards = "\n".join(render_post_card(p, cfg) for p in ordered)
-    latest = f'<div class="post-grid">{cards}</div>' if cards else (
-        '<div class="empty-state"><h3>곧 첫 픽이 올라옵니다</h3>'
-        '<p>content/posts/ 에 첫 글을 올리고 status를 published로 바꾸면 이곳에 나타납니다.</p>'
-        '<a class="btn btn-primary" href="/about/">오늘의픽 소개 보기</a></div>'
-    )
-    main = f"""
-<main id="main">
+def render_home_hero(cfg: dict, featured: dict | None) -> str:
+    if featured and featured.get("coverImage"):
+        headline = featured.get("heroHeadline") or featured["title"]
+        cover = featured["coverImage"]
+        badges = featured.get("coverBadges") or auto_cover_badges(featured)
+        badge_html = "".join(f"<span>{esc(str(b))}</span>" for b in badges[:3])
+        savings = post_savings(featured)
+        is_draft = featured.get("status", "draft") != "published"
+        if savings:
+            strip_main = f"{PLATFORM_SUBJECT[savings['side']]} 최대 {fmt_won(savings['max'])} 더 싸다!"
+        else:
+            strip_main = "같은 상품, 쿠팡 vs 토스 나란히 비교"
+        note = "예시 가격 기준" if is_draft else "작성 시점 기준"
+        pos = featured.get("coverImagePos")
+        pos_style = f' style="object-position:{attr(pos)}"' if pos else ""
+        slug = attr(featured["slug"])
+        return f"""
+  <section class="hero hero-featured">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">DAILY PICK · 오늘의 핫딜 비교</p>
+        <h1>{render_inline(headline, cfg)}</h1>
+        <p class="lead">{esc(featured['description'])}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="/p/{slug}/">가격 비교 바로 보기 →</a>
+          <a class="btn btn-ghost" href="/deals/">오늘만 특가 전체</a>
+        </div>
+        <ul class="hero-points">
+          <li>쿠팡 파트너스 × 토스쇼핑 쉐어링크 판매가 나란히 비교</li>
+          <li>특징·구매 이유·사면 안 되는 사람까지 상품 카드 한 장에</li>
+          <li>모든 제휴 글 최상단에 대가성 문구 고지</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <a class="hero-cover" href="/p/{slug}/" aria-label="{attr(featured['title'])} 가격 비교 보기">
+          <img src="{attr(cover)}" alt="{attr(featured.get('coverAlt') or featured['title'])}" width="864" height="1152" fetchpriority="high" decoding="async"{pos_style}>
+          <span class="hero-cover-badges">{badge_html}</span>
+          <span class="hero-cover-strip">
+            <small>오늘의 가격차</small>
+            <strong>{esc(strip_main)}</strong>
+            <em>{esc(note)} · {esc(cfg['siteName'])} 자체 제작 이미지</em>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>"""
+    return f"""
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-copy">
@@ -864,7 +1099,22 @@ def build_home(cfg: dict, posts: list[dict]) -> str:
         <p class="hero-card-foot">※ 예시 가격입니다. 실제 글에서는 작성 시점의 판매가와 혜택을 나란히 비교합니다.</p>
       </div>
     </div>
-  </section>
+  </section>"""
+
+
+def build_home(cfg: dict, posts: list[dict]) -> str:
+    ordered = sort_posts(posts)
+    counts = Counter(p["category"] for p in posts)
+    cards = "\n".join(render_post_card(p, cfg) for p in ordered)
+    featured = next((p for p in ordered if p.get("coverImage")), ordered[0] if ordered else None)
+    latest = f'<div class="post-grid">{cards}</div>' if cards else (
+        '<div class="empty-state"><h3>곧 첫 픽이 올라옵니다</h3>'
+        '<p>content/posts/ 에 첫 글을 올리고 status를 published로 바꾸면 이곳에 나타납니다.</p>'
+        '<a class="btn btn-primary" href="/about/">오늘의픽 소개 보기</a></div>'
+    )
+    main = f"""
+<main id="main">
+{render_home_hero(cfg, featured)}
 
   <section class="section" aria-labelledby="category-title">
     <div class="container">
@@ -1029,6 +1279,19 @@ def build_post(cfg: dict, post: dict, all_posts: list[dict]) -> str:
 
     disclosure_html = disclosure_banner(cfg) if is_affiliate else ""
     draft_html = draft_notice(post)
+    cover = post.get("coverImage")
+    cover_html = ""
+    if cover:
+        cover_badges = post.get("coverBadges") or auto_cover_badges(post)
+        cb_html = "".join(f"<span>{esc(str(b))}</span>" for b in cover_badges[:3])
+        pos = post.get("coverImagePos")
+        pos_style = f' style="object-position:{attr(pos)}"' if pos else ""
+        cover_html = f"""
+      <figure class="post-cover">
+        <img src="{attr(cover)}" alt="{attr(post.get('coverAlt') or post['title'])}" width="1200" height="750" fetchpriority="high" decoding="async"{pos_style}>
+        <div class="post-cover-badges">{cb_html}</div>
+        <figcaption>오늘의픽 자체 제작 이미지{' · 예시 초안' if is_draft else ''}</figcaption>
+      </figure>"""
 
     main = f"""
 <main id="main">
@@ -1043,6 +1306,7 @@ def build_post(cfg: dict, post: dict, all_posts: list[dict]) -> str:
         <p class="post-desc">{esc(post['description'])}</p>
         <div class="post-meta">{"".join(meta_parts)}</div>
       </header>
+      {cover_html}
       {summary_html}
       <div class="prose">{intro_html}{sections_html}</div>
       {compare_html}
@@ -1066,10 +1330,11 @@ def build_post(cfg: dict, post: dict, all_posts: list[dict]) -> str:
         (post["title"], canonical_url),
     ]))
 
+    page_title = post.get("seoTitle") or post["title"]
     return render_page(
         cfg,
         path=path,
-        title=f"{post['title']} | {cfg['brandName']}",
+        title=f"{page_title} | {cfg['brandName']}",
         description=post["description"],
         main_html=main,
         active=cat_key,
@@ -1077,6 +1342,7 @@ def build_post(cfg: dict, post: dict, all_posts: list[dict]) -> str:
         robots="noindex, follow" if is_draft else None,
         published_time=fmt_date_iso(published),
         modified_time=fmt_date_iso(updated),
+        image=post.get("ogImage") or cover or None,
         schemas=schemas,
     )
 
