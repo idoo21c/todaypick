@@ -1,12 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "todaypick",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-24",
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "TODAYPICK_STATS",
+      "id": "82caedcbdc2f45efb00826102b250c23"
+    }
+  ]
 }

@@ -740,3 +740,26 @@ ul, ol { margin: 0 0 1.2em; padding-left: 1.25em; }
 @media (max-width: 380px) {
   .feature-tiles { grid-template-columns: 1fr; }
 }
+
+/* ---------- 금일 입장 카운터 배지 (홈 히어로) ---------- */
+.visitor-badge {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  max-width: 100%; margin-top: 18px; padding: 7px 14px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm); color: var(--ink-soft);
+  font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em;
+}
+.visitor-badge[hidden] { display: none; }
+.visitor-badge-dot {
+  flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--mint); box-shadow: 0 0 0 3px rgba(11, 143, 106, 0.16);
+}
+.visitor-badge-item { white-space: nowrap; }
+.visitor-badge-item strong { color: var(--brand-dark); font-weight: 900; font-variant-numeric: tabular-nums; }
+.visitor-badge-sep { color: var(--line-strong); }
+@media (max-width: 760px) {
+  .visitor-badge { margin-top: 14px; padding: 6px 12px; gap: 6px; font-size: 12.5px; }
+}
+@media print {
+  .visitor-badge { display: none !important; }
+}

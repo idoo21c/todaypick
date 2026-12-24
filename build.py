@@ -951,6 +951,20 @@ def jsonld_script(schema: dict) -> str:
     return f'<script type="application/ld+json">{payload}</script>'
 
 
+VISIT_ENDPOINT = "/api/visit"
+
+
+def visitor_badge_html() -> str:
+    """홈 히어로의 금일 입장 카운터 배지. 숫자는 assets/app.js가 /api/visit에서 받아 채운다(실패 시 숨김)."""
+    return f"""
+        <div class="visitor-badge" data-visit-badge data-visit-endpoint="{attr(VISIT_ENDPOINT)}" role="status" aria-live="polite" hidden>
+          <span class="visitor-badge-dot" aria-hidden="true"></span>
+          <span class="visitor-badge-item">오늘 입장 <strong data-visit-today>–</strong>명</span>
+          <span class="visitor-badge-sep" aria-hidden="true">·</span>
+          <span class="visitor-badge-item">누적 <strong data-visit-total>–</strong>명</span>
+        </div>"""
+
+
 CLOUDFLARE_BEACON_SRC = "https://static.cloudflareinsights.com/beacon.min.js"
 CLOUDFLARE_BEACON_TOKEN_RE = re.compile(r"^[0-9a-f]{32}$")
 
@@ -1098,7 +1112,7 @@ def render_home_hero(cfg: dict, featured: dict | None) -> str:
           <li>쿠팡 파트너스 × 토스쇼핑 쉐어링크 판매가 나란히 비교</li>
           <li>특징·구매 이유·사면 안 되는 사람까지 상품 카드 한 장에</li>
           <li>모든 제휴 글 최상단에 대가성 문구 고지</li>
-        </ul>
+        </ul>{visitor_badge_html()}
       </div>
       <div class="hero-visual">
         <a class="hero-cover" href="/p/{slug}/" aria-label="{attr(featured['title'])} 가격 비교 보기">
@@ -1128,7 +1142,7 @@ def render_home_hero(cfg: dict, featured: dict | None) -> str:
           <li>쿠팡 파트너스 × 토스쇼핑 쉐어링크 판매가 나란히 비교</li>
           <li>장점·단점·추천 대상까지 한눈에 정리</li>
           <li>모든 제휴 글 최상단에 대가성 문구 고지</li>
-        </ul>
+        </ul>{visitor_badge_html()}
       </div>
       <div class="hero-card" aria-hidden="true">
         <div class="hero-card-top"><span>TODAY'S PICK</span><em>예시</em></div>
@@ -2172,6 +2186,25 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
             if "cloudflareinsights.com" in file_path.read_text(encoding="utf-8"):
                 errors.append(f"{file_path.relative_to(out_dir).as_posix()}: 토큰이 비었는데 Web Analytics 비콘이 출력됨")
 
+    # 금일 입장 카운터 배지 (홈 히어로 · /api/visit · KV TODAYPICK_STATS)
+    home_doc = out_dir / "index.html"
+    if home_doc.is_file():
+        home_text = home_doc.read_text(encoding="utf-8")
+        if "data-visit-badge" not in home_text or VISIT_ENDPOINT not in home_text:
+            errors.append("index.html: 금일 입장 카운터 배지(data-visit-badge / /api/visit) 누락")
+    elif not home_doc.is_file():
+        errors.append("index.html: 금일 입장 카운터 배지를 확인할 홈 파일이 없습니다.")
+    for rel_asset, needle in (("assets/app.js", "data-visit-badge"), ("assets/style.css", ".visitor-badge")):
+        asset_path = out_dir / rel_asset
+        if asset_path.is_file() and needle not in asset_path.read_text(encoding="utf-8"):
+            errors.append(f"{rel_asset}: 금일 입장 카운터 구현({needle}) 누락")
+    wrangler_path = ROOT / "wrangler.jsonc"
+    if wrangler_path.is_file():
+        wrangler_text = wrangler_path.read_text(encoding="utf-8")
+        for needle in ('"TODAYPICK_STATS"', '"run_worker_first"', '"/api/*"', '"main"'):
+            if needle not in wrangler_text:
+                errors.append(f"wrangler.jsonc: 금일 입장 카운터 Worker 설정({needle}) 누락")
+
     # IndexNow key file
     indexnow_key = (cfg.get("indexNowKey") or "").strip()
     if result.get("indexnow_written"):
@@ -2240,6 +2273,7 @@ def print_report(result: dict, ok: bool, errors: list[str], stats: dict) -> None
     else:
         wa_state = "미설정"
     print(f"Web Analytics : Cloudflare {wa_state}")
+    print(f"입장 카운터    : 홈 히어로 배지 · {VISIT_ENDPOINT} (KV TODAYPICK_STATS)")
     draft_names = [p["slug"] for p in result["posts"] if p.get("status", "draft") != "published"]
     if draft_names:
         print(f"초안(비공개·noindex): {', '.join(draft_names)}")

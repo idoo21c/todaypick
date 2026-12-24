@@ -51,4 +51,61 @@
       });
     });
   });
+
+  // 금일 입장 카운터 (홈 히어로) — KST 날짜 기준, 같은 탭에서는 하루 1번만 POST합니다.
+  const visitBadge = document.querySelector("[data-visit-badge]");
+  if (visitBadge) {
+    const visitEndpoint = visitBadge.getAttribute("data-visit-endpoint") || "/api/visit";
+    const visitToday = visitBadge.querySelector("[data-visit-today]");
+    const visitTotal = visitBadge.querySelector("[data-visit-total]");
+    const visitDayKey = (date) => {
+      try {
+        return new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+        }).format(date);
+      } catch (error) {
+        return "";
+      }
+    };
+    const visitNumber = (value) => (Number.isFinite(value) ? value.toLocaleString("ko-KR") : "");
+    const visitRequest = async (method) => {
+      const response = await fetch(visitEndpoint, {
+        method,
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error("visit " + response.status);
+      return response.json();
+    };
+    (async () => {
+      try {
+        let storageKey = "todaypick:visit:" + visitDayKey(new Date());
+        let countedToday = false;
+        try {
+          countedToday = window.sessionStorage.getItem(storageKey) === "1";
+        } catch (error) {
+          countedToday = false;
+        }
+        const data = countedToday ? await visitRequest("GET") : await visitRequest("POST");
+        if (!data || data.ok !== true) throw new Error("visit unavailable");
+        const today = Number(data.today);
+        const total = Number(data.total);
+        if (!Number.isFinite(today) || !Number.isFinite(total)) throw new Error("visit invalid");
+        if (data.date) {
+          try {
+            window.sessionStorage.setItem("todaypick:visit:" + data.date, "1");
+          } catch (error) {
+            /* 세션 저장소를 못 쓰면 서버 쿠키가 중복을 막습니다. */
+          }
+        }
+        if (visitToday) visitToday.textContent = visitNumber(today);
+        if (visitTotal) visitTotal.textContent = visitNumber(total);
+        visitBadge.hidden = false;
+      } catch (error) {
+        // 집계 실패 시 조용히 숨김 (가짜 숫자를 보여 주지 않습니다).
+        visitBadge.hidden = true;
+      }
+    })();
+  }
 })();

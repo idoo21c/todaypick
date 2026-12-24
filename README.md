@@ -272,6 +272,7 @@ git push -u origin main
 - **IndexNow**: `config.json`의 `indexNowKey`(32자 hex, 현재 발급 완료)로 빌드하면 `dist/<key>.txt`가 자동 생성됩니다. 배포 후 `https://todaypick.idoo21c-64e.workers.dev/<key>.txt`가 200이면 키 소유가 증명되며, `https://api.indexnow.org/indexnow`에 `{host, key, keyLocation, urlList}`를 POST해 새 URL을 즉시 통보할 수 있습니다.
 - **소유확인 메타 태그**: `config.json`의 `googleSiteVerification` / `naverSiteVerification`에 Search Console·네이버 서치어드바이저가 준 값만 넣으면 모든 페이지 `<head>`에 `<meta name="google-site-verification" ...>` / `<meta name="naver-site-verification" ...>`가 자동 출력됩니다. 빈 값이면 출력되지 않습니다.
 - **Cloudflare Web Analytics**: `config.json`의 `cloudflareWebAnalyticsToken`(32자 hex)이 비어 있지 않으면 모든 HTML의 `</body>` 직전에 `https://static.cloudflareinsights.com/beacon.min.js` 비콘(`data-cf-beacon='{"token": "..."}'`)이 자동 삽입됩니다. 빈 값이면 출력되지 않으며, `static/_headers` CSP의 `script-src`에 `https://static.cloudflareinsights.com`, `connect-src`에 `https://cloudflareinsights.com`이 허용되어 있어야 합니다.
+- **금일 입장 카운터 (`/api/visit`)**: 홈 히어로의 `오늘 입장 N명 · 누적 N명` 배지는 `src/worker.js`(Cloudflare Worker)가 KV `TODAYPICK_STATS`에 **KST(Asia/Seoul) 날짜별**로 저장한 실제 방문자 수를 `assets/app.js`가 읽어 표시합니다. `POST /api/visit`만 금일·누적을 +1하며(같은 방문자는 하루 1번: `tp_visit_day` 쿠키 → IP+UA SHA-256 `seen` 키 → `sessionStorage` 순서로 중복 최소화), `GET /api/visit`은 조회만 합니다. `wrangler.jsonc`의 `main`·`kv_namespaces(TODAYPICK_STATS)`·`assets.run_worker_first: ["/api/*"]`로 `/api/*`만 워커가 먼저 처리하고 나머지 정적 자산 서빙은 그대로입니다. KV·워커 응답이 실패하면 배지는 조용히 숨겨집니다(가짜 숫자를 채우지 않음). 저장 형식: `visitor_stats_v1 = {"date":"YYYY-MM-DD","today":N,"total":N}` (금일은 날짜가 바뀌면 자동 0으로 리셋, 누적은 유지).
 
 ---
 
