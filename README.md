@@ -186,7 +186,7 @@ python3 -m http.server 8787 --directory dist   # 로컬 미리보기 → http://
 > 저장소 생성·첫 푸시는 영삼 님 계정에서 직접 진행합니다. (브랜드명은 `오늘의픽 (TodayPick)`으로 확정, 저장소명·공개 범위는 아래 3번 항목에서 결정)
 
 **1단계 · GitHub 새 저장소 만들기 (회사 저장소와 분리)**
-- GitHub 개인 계정(`@idoo21c` 등 개인 계정)에 새 저장소 생성 (예: `todaypick-blog`)
+- 저장소: `idoo21c/todaypick` (Public, 생성·첫 푸시 완료)
 - 공개(Public) / 비공개(Private) 여부 선택 (비공개여도 Cloudflare Pages 연결은 가능)
 - 로컬에서 푸시:
 
@@ -196,7 +196,7 @@ git init
 git add .
 git commit -m "chore: 오늘의픽 Cloudflare Pages 스캐폴드"
 git branch -M main
-git remote add origin https://github.com/<개인계정>/todaypick-blog.git
+git remote add origin https://github.com/idoo21c/todaypick.git
 git push -u origin main
 ```
 
@@ -204,7 +204,7 @@ git push -u origin main
 
 **2단계 · Cloudflare Pages 프로젝트 연결**
 1. Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git**
-2. GitHub 계정 인증 후 `todaypick-blog` 저장소 선택
+2. GitHub 계정 인증 후 `idoo21c/todaypick` 저장소 선택
 3. 프로젝트 이름(예: `todaypick`) 입력
 
 **3단계 · 빌드 설정 & 배포**
