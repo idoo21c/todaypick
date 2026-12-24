@@ -951,6 +951,23 @@ def jsonld_script(schema: dict) -> str:
     return f'<script type="application/ld+json">{payload}</script>'
 
 
+CLOUDFLARE_BEACON_SRC = "https://static.cloudflareinsights.com/beacon.min.js"
+CLOUDFLARE_BEACON_TOKEN_RE = re.compile(r"^[0-9a-f]{32}$")
+
+
+def cloudflare_analytics_snippet(cfg: dict) -> str:
+    """Cloudflare Web Analytics 비콘 스니펫. 토큰이 비어 있거나 형식이 틀리면 빈 문자열."""
+    token = str(cfg.get("cloudflareWebAnalyticsToken") or "").strip()
+    if not token or not CLOUDFLARE_BEACON_TOKEN_RE.match(token):
+        return ""
+    beacon_config = '{"token": "' + token + '"}'
+    return (
+        "<!-- Cloudflare Web Analytics -->"
+        f"<script type='module' src='{CLOUDFLARE_BEACON_SRC}' data-cf-beacon='{beacon_config}'></script>"
+        "<!-- End Cloudflare Web Analytics -->"
+    )
+
+
 def render_page(
     cfg: dict,
     *,
@@ -1020,6 +1037,12 @@ def render_page(
     ])
     head_parts.extend(jsonld_script(s) for s in all_schemas)
 
+    tail_parts = [f'<script src="/assets/app.js?v={asset_version("/assets/app.js")}" defer></script>']
+    analytics_snippet = cloudflare_analytics_snippet(cfg)
+    if analytics_snippet:
+        tail_parts.append(analytics_snippet)
+    body_tail = chr(10).join(tail_parts)
+
     return f"""<!DOCTYPE html>
 <html lang="{attr(cfg.get('lang', 'ko'))}">
 <head>
@@ -1030,7 +1053,7 @@ def render_page(
 {site_header(cfg, active=active, exact=active_exact)}
 {main_html}
 {site_footer(cfg)}
-<script src="/assets/app.js?v={asset_version('/assets/app.js')}" defer></script>
+{body_tail}
 </body>
 </html>
 """
@@ -2119,6 +2142,36 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
             if not verification_value and verification_name in index_text:
                 errors.append(f"index.html: {verification_name}가 비어 있는데 메타 태그가 출력됨")
 
+    # Cloudflare Web Analytics beacon (only when configured)
+    wa_token = str(cfg.get("cloudflareWebAnalyticsToken") or "").strip()
+    wa_valid = bool(wa_token and CLOUDFLARE_BEACON_TOKEN_RE.match(wa_token))
+    if wa_token and not wa_valid:
+        errors.append("config.cloudflareWebAnalyticsToken 형식 오류 (32자리 영문 소문자·숫자만 허용)")
+    if wa_valid:
+        beacon_needle = '{"token": "' + wa_token + '"}'
+        for file_path in html_files:
+            rel = file_path.relative_to(out_dir).as_posix()
+            doc = file_path.read_text(encoding="utf-8")
+            if CLOUDFLARE_BEACON_SRC not in doc or beacon_needle not in doc:
+                errors.append(f"{rel}: Cloudflare Web Analytics 비콘 누락")
+        headers_path = out_dir / "_headers"
+        if headers_path.is_file():
+            csp_line = next(
+                (ln for ln in headers_path.read_text(encoding="utf-8").splitlines() if "Content-Security-Policy" in ln),
+                "",
+            )
+            for directive, host in (
+                ("script-src", "https://static.cloudflareinsights.com"),
+                ("connect-src", "https://cloudflareinsights.com"),
+            ):
+                m = re.search(rf"{directive}\s+([^;]+)", csp_line)
+                if not m or host not in m.group(1):
+                    errors.append(f"_headers: CSP {directive}에 {host} 허용 누락")
+    elif not wa_token:
+        for file_path in html_files:
+            if "cloudflareinsights.com" in file_path.read_text(encoding="utf-8"):
+                errors.append(f"{file_path.relative_to(out_dir).as_posix()}: 토큰이 비었는데 Web Analytics 비콘이 출력됨")
+
     # IndexNow key file
     indexnow_key = (cfg.get("indexNowKey") or "").strip()
     if result.get("indexnow_written"):
@@ -2179,6 +2232,14 @@ def print_report(result: dict, ok: bool, errors: list[str], stats: dict) -> None
     for label, key in (("Google", "googleSiteVerification"), ("Naver", "naverSiteVerification")):
         verif.append(f"{label} {'설정됨' if str(cfg.get(key) or '').strip() else '미설정'}")
     print(f"소유확인 메타: {' · '.join(verif)}")
+    wa_token = str(cfg.get("cloudflareWebAnalyticsToken") or "").strip()
+    if wa_token and CLOUDFLARE_BEACON_TOKEN_RE.match(wa_token):
+        wa_state = "설정됨 (전체 HTML 비콘 삽입)"
+    elif wa_token:
+        wa_state = "형식 오류"
+    else:
+        wa_state = "미설정"
+    print(f"Web Analytics : Cloudflare {wa_state}")
     draft_names = [p["slug"] for p in result["posts"] if p.get("status", "draft") != "published"]
     if draft_names:
         print(f"초안(비공개·noindex): {', '.join(draft_names)}")
