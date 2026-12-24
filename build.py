@@ -998,6 +998,13 @@ def render_page(
         f'<meta name="twitter:description" content="{attr(description)}">',
         f'<meta name="twitter:image" content="{attr(image_url)}">',
     ]
+    for verification_name, verification_key in (
+        ("google-site-verification", "googleSiteVerification"),
+        ("naver-site-verification", "naverSiteVerification"),
+    ):
+        verification_value = str(cfg.get(verification_key) or "").strip()
+        if verification_value:
+            head_parts.append(f'<meta name="{verification_name}" content="{attr(verification_value)}">')
     if canonical:
         head_parts.append(f'<link rel="canonical" href="{attr(canonical_url)}">')
     if page_type == "article":
@@ -2097,6 +2104,32 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
         except json.JSONDecodeError as exc:
             errors.append(f"feed.json JSON 파싱 실패: {exc}")
 
+    # Search-engine verification meta tags (only when configured)
+    index_doc = out_dir / "index.html"
+    if index_doc.is_file():
+        index_text = index_doc.read_text(encoding="utf-8")
+        for verification_name, verification_key in (
+            ("google-site-verification", "googleSiteVerification"),
+            ("naver-site-verification", "naverSiteVerification"),
+        ):
+            verification_value = str(cfg.get(verification_key) or "").strip()
+            tag = f'<meta name="{verification_name}" content="{attr(verification_value)}">'
+            if verification_value and tag not in index_text:
+                errors.append(f"index.html: {verification_name} 메타 태그 누락")
+            if not verification_value and verification_name in index_text:
+                errors.append(f"index.html: {verification_name}가 비어 있는데 메타 태그가 출력됨")
+
+    # IndexNow key file
+    indexnow_key = (cfg.get("indexNowKey") or "").strip()
+    if result.get("indexnow_written"):
+        key_file = out_dir / f"{indexnow_key}.txt"
+        if not key_file.is_file():
+            errors.append(f"IndexNow 키 파일 누락: dist/{indexnow_key}.txt")
+        elif key_file.read_text(encoding="utf-8").strip() != indexnow_key:
+            errors.append(f"IndexNow 키 파일 내용 불일치: dist/{indexnow_key}.txt")
+    elif indexnow_key and not indexnow_key.upper().startswith("REPLACE"):
+        errors.append("IndexNow 키 형식 오류 (8~128자 영문·숫자·_- 만 허용)")
+
     robots_path = out_dir / "robots.txt"
     if robots_path.is_file():
         robots_text = robots_path.read_text(encoding="utf-8")
@@ -2141,7 +2174,11 @@ def print_report(result: dict, ok: bool, errors: list[str], stats: dict) -> None
     print(f"JSON-LD        : {stats.get('jsonld_blocks', 0)}블록 · 파싱 오류 {sum(1 for e in errors if 'JSON-LD' in e)}건 · {types}")
     print(f"대가성 문구    : 제휴 글 {stats.get('disclosure_checked', 0)}/{stats.get('disclosure_checked', 0)} 최상단 확인 (통과 {stats.get('disclosure_ok', 0)})")
     print(f"피드           : sitemap.xml {stats.get('sitemap_urls', 0)} URL · rss.xml {stats.get('rss_items', 0)}건 · feed.json {stats.get('feed_items', 0)}건")
-    print(f"IndexNow 키 파일: {'생성됨' if result.get('indexnow_written') else '미생성 (config.indexNowKey 자리표시자)'}")
+    print(f"IndexNow 키 파일: {'생성됨 (dist/' + (cfg.get('indexNowKey') or '').strip() + '.txt)' if result.get('indexnow_written') else '미생성 (config.indexNowKey 자리표시자)'}")
+    verif = []
+    for label, key in (("Google", "googleSiteVerification"), ("Naver", "naverSiteVerification")):
+        verif.append(f"{label} {'설정됨' if str(cfg.get(key) or '').strip() else '미설정'}")
+    print(f"소유확인 메타: {' · '.join(verif)}")
     draft_names = [p["slug"] for p in result["posts"] if p.get("status", "draft") != "published"]
     if draft_names:
         print(f"초안(비공개·noindex): {', '.join(draft_names)}")

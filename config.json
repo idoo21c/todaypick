@@ -12,7 +12,9 @@
   "disclosureText": "이 게시물은 쿠팡 파트너스 및 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
   "coupangChannelNote": "쿠팡 파트너스 개인(비사업자) 계정으로 활동합니다. 발급받은 채널명을 확정하면 이 문구를 실제 채널명으로 바꿔 주세요.",
   "tossNote": "토스쇼핑 쉐어링크 비사업자(개인) 계정으로 활동합니다. 2027년 1월 지급분부터 원천세 2.2%가 적용될 예정이며, 정산명세서의 최신 공지를 확인합니다.",
-  "indexNowKey": "REPLACE_WITH_INDEXNOW_KEY",
+  "indexNowKey": "787f60576ec58e773683b7b256fa8641",
+  "googleSiteVerification": "",
+  "naverSiteVerification": "",
   "ogImage": "/assets/img/og-default.png",
   "ogImageWidth": 1200,
   "ogImageHeight": 630,
@@ -39,5 +41,10 @@
       "color": "#8b5cf6"
     }
   },
-  "categoryOrder": ["deals", "best", "steady", "season"]
+  "categoryOrder": [
+    "deals",
+    "best",
+    "steady",
+    "season"
+  ]
 }

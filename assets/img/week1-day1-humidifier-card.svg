@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="샤오미 스마트 가습기 2 MJJSQ05DY 쿠팡 확인가 36,950원 자체 제작 텍스트 카드">
+  <defs>
+    <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1b2d"/>
+      <stop offset="1" stop-color="#17355a"/>
+    </linearGradient>
+    <linearGradient id="hpill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4fa3ff"/>
+      <stop offset="1" stop-color="#7bd0ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#hbg)"/>
+  <circle cx="1050" cy="120" r="210" fill="#4fa3ff" opacity="0.16"/>
+  <circle cx="120" cy="690" r="190" fill="#7bd0ff" opacity="0.10"/>
+  <rect x="64" y="60" width="320" height="52" rx="26" fill="url(#hpill)"/>
+  <text x="88" y="95" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="800" fill="#0b1626">계절가전 · 겨울 침실 1픽</text>
+  <text x="64" y="228" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="72" font-weight="900" fill="#ffffff">샤오미 스마트 가습기 2</text>
+  <text x="64" y="296" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="36" font-weight="700" fill="#a9c9ee">MJJSQ05DY · 4.5L · UV-C 살균 · 최대 350mL/h</text>
+  <rect x="64" y="356" width="520" height="210" rx="28" fill="#ffffff"/>
+  <text x="96" y="408" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#c2410c">쿠팡 확인가 (2026-12-24 기준)</text>
+  <text x="96" y="496" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="86" font-weight="900" fill="#101827">36,950원</text>
+  <text x="96" y="540" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="600" fill="#64748b">쿠팡 등록명: 미지아 스마트 대용량 가습기 2 4.5L</text>
+  <rect x="616" y="356" width="520" height="210" rx="28" fill="#0b1626" stroke="#3b6fa8" stroke-width="3"/>
+  <text x="648" y="408" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#8fc6ff">토스쇼핑 쉐어링크</text>
+  <text x="648" y="486" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="52" font-weight="900" fill="#ffffff">토스 앱 확인 필요</text>
+  <text x="648" y="538" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="600" fill="#9fb4d0">공개 웹에서는 판매가가 확인되지 않습니다</text>
+  <rect x="64" y="626" width="1072" height="64" rx="32" fill="#ffffff" opacity="0.10"/>
+  <text x="92" y="666" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="700" fill="#d6e6fa">오늘의픽 자체 제작 텍스트 카드 · 실제 상품 사진 아님 · 가격은 변동될 수 있음</text>
+</svg>
