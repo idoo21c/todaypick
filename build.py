@@ -123,6 +123,23 @@ def asset_version(rel_path: str) -> str:
         return ""
 
 
+_LOCAL_IMG_REF_RE = re.compile(
+    r"(?P<url>(?:https?://[^\s\"'<>()]+)?/assets/img/[^\s\"'<>()?#]+?\.(?:svg|jpe?g|png|webp|gif|avif))"
+    r"(?:\?v=[0-9a-f]{10})?(?=[\s\"'<>()]|$)",
+    re.IGNORECASE,
+)
+
+
+def bust_image_cache(text: str) -> str:
+    """Append content-hash ?v= to every local /assets/img/* URL (relative or absolute)."""
+    def _repl(match: re.Match) -> str:
+        url = match.group("url")
+        version = asset_version(url[url.index("/assets/img/"):])
+        return f"{url}?v={version}" if version else url
+
+    return _LOCAL_IMG_REF_RE.sub(_repl, text)
+
+
 def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -1089,7 +1106,7 @@ def render_page(
         tail_parts.append(analytics_snippet)
     body_tail = chr(10).join(tail_parts)
 
-    return f"""<!DOCTYPE html>
+    doc = f"""<!DOCTYPE html>
 <html lang="{attr(cfg.get('lang', 'ko'))}">
 <head>
 {chr(10).join(head_parts)}
@@ -1103,6 +1120,7 @@ def render_page(
 </body>
 </html>
 """
+    return bust_image_cache(doc)
 
 
 # ---------------------------------------------------------------------------
@@ -1812,7 +1830,7 @@ def build(out_dir: Path) -> dict:
     write_text(out_dir / "sitemap.xml", build_sitemap(cfg, published))
     write_text(out_dir / "rss.xml", build_rss(cfg, published))
     write_text(out_dir / "robots.txt", build_robots(cfg))
-    write_text(out_dir / "feed.json", build_feed_json(cfg, published))
+    write_text(out_dir / "feed.json", bust_image_cache(build_feed_json(cfg, published)))
     write_text(out_dir / "llms.txt", build_llms_txt(cfg, published))
     indexnow_written = write_indexnow_key(cfg, out_dir)
 
