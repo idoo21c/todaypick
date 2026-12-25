@@ -594,6 +594,8 @@ ul, ol { margin: 0 0 1.2em; padding-left: 1.25em; }
 .product-hero { position: relative; aspect-ratio: 16 / 9; background: #0d1017; overflow: hidden; }
 .product-hero.no-image { background: linear-gradient(135deg, #1a1208 0%, #13213c 100%); min-height: 180px; }
 .product-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.product-hero.text-card { aspect-ratio: 1200 / 750; background: #0b1626; }
+.product-hero.text-card::after { display: none; }
 .product-hero::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(8, 10, 15, 0.55) 0%, rgba(8, 10, 15, 0) 30%, rgba(8, 10, 15, 0.05) 48%, rgba(8, 10, 15, 0.88) 100%);
@@ -650,6 +652,8 @@ ul, ol { margin: 0 0 1.2em; padding-left: 1.25em; }
 .platform-coupang { background: #fff0e9; color: #bd3610; }
 .platform-toss { background: #e8f0ff; color: #1b54c9; }
 .duel-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.duel-product { margin: 0; font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.45; letter-spacing: -0.02em; }
+.duel-price .duel-note { font-size: clamp(15px, 1.9vw, 18px); letter-spacing: -0.035em; color: var(--ink-soft); }
 .chip { display: inline-flex; padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; }
 .chip-win { background: linear-gradient(135deg, #ffd166, #ff9f1c); color: #2a1700; }
 .chip-fast { background: var(--navy); color: #fff; }

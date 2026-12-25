@@ -159,7 +159,10 @@ python3 -m http.server 8787 --directory dist   # 로컬 미리보기 → http://
 | 상품 | `buyReasons` | "왜 지금 사야 하나" 펀치 박스 체크 포인트 (최대 4개) |
 | 상품 | `skipFor` | "이런 분은 패스!" 대표 문구 (`cons`가 그 아래 목록으로 표시) |
 | 상품 | `recommendedFor` | "딱 이런 분만!" 대표 문구 (`pros`가 그 아래 목록으로 표시) |
-| 상품 | `coupang.fast` / `toss.fast` | 배송 문구에 `로켓·내일·당일·새벽`이 없을 때도 `⚡ 내일 도착` 칩을 켜고 끔 |
+| 상품 | `coupang.fast` / `toss.fast` | 배송 문구에 `로켓·내일·당일·새벽`이 없을 때도 `⚡ 내일 도착` 칩을 켜고 끔 (`로켓직구`처럼 익일 보장이 아닌 배송은 `false`로 끔) |
+| 상품 | `coupang.priceNote` / `toss.priceNote` | 가격이 `null`일 때 `—` 대신 표시할 문구 (예: `토스 앱에서 실시간가 확인`) |
+| 상품 | `coupang.name` / `toss.name` | 좌우 승패 카드에 해당 채널의 상품명을 한 줄로 표시 (채널별 상품이 다를 때) |
+| 글 | `compareTitle` / `compareLead` | 비교 섹션 제목·안내문 재정의 (기본값: `쿠팡 vs 토스, 누가 더 싼가?`) |
 
 - 가격 비교 막대와 `🏆 최저가` / `펀치 배지`는 `coupang.price`·`toss.price`만으로 자동 계산됩니다.
 - 전체 비교표(할인·배송·평점·혜택)는 기본 접힘 `<details>`로 내려가고, 구매 버튼은 좌우 승패 카드에만 들어갑니다(제휴 링크 수 = 상품당 2개 유지).
@@ -172,7 +175,7 @@ python3 -m http.server 8787 --directory dist   # 로컬 미리보기 → http://
 | 항목 | 자동 처리 |
 | --- | --- |
 | 대가성 문구 | `affiliate: true` 글의 **최상단**(제목 `<h1>` 위)에 노란 배너로 삽입. 문구: `이 게시물은 쿠팡 파트너스 및 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.` |
-| 제휴 링크 속성 | `link.coupang.com` / `sharelink.toss.im` 링크는 자동으로 `rel="sponsored noopener noreferrer" target="_blank"` + `data-affiliate="true"` 처리 (본문 마크다운 링크 포함 후처리) |
+| 제휴 링크 속성 | `link.coupang.com` / `sharelink.toss.im` / `toss.shopping` 링크는 자동으로 `rel="sponsored noopener noreferrer" target="_blank"` + `data-affiliate="true"` 처리 (본문 마크다운 링크 포함 후처리) |
 | 이미지 원칙 | 상품 카드 HTML 주석 + `imageNote` 노출 + 고지 페이지에 명시 |
 | 가격 비교표 | 제품별 **쿠팡가 vs 토스가**, 정가·할인율, 배송(로켓/무료배송), 평점, 혜택, 구매 버튼 |
 | 장단점·추천 대상 | 상품별 장점 / 단점 / 이런 분께 추천 3분할 카드 |

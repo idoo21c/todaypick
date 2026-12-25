@@ -33,7 +33,7 @@ VOID_TAGS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
     "meta", "param", "source", "track", "wbr",
 }
-AFFILIATE_HOSTS = ("link.coupang.com", "coupang.com", "sharelink.toss.im")
+AFFILIATE_HOSTS = ("link.coupang.com", "coupang.com", "sharelink.toss.im", "toss.shopping")
 PLACEHOLDER_MARK = "PLACEHOLDER"
 REQUIRED_DISCLOSURE_TOKENS = ("쿠팡 파트너스", "토스쇼핑 쉐어링크", "수수료")
 REQUIRED_JSONLD_TYPES = ("WebSite", "ItemList", "Article", "FAQPage")
@@ -590,6 +590,9 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
 
     def price_cell(side: dict, is_best: bool) -> str:
         if side.get("price") is None:
+            note = str(side.get("priceNote") or "").strip()
+            if note:
+                return f'<span class="muted">{esc(note)}</span>'
             return "—"
         best = '<span class="best-flag">최저가</span>' if is_best else ""
         was = ""
@@ -619,7 +622,11 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
         chip_html = f'<span class="duel-chips">{"".join(chips)}</span>' if chips else ""
         plat_cls = "platform-coupang" if key == "coupang" else "platform-toss"
         if num is None:
-            price_html = '<strong class="duel-none">—</strong>'
+            note = str(side.get("priceNote") or "").strip()
+            if note:
+                price_html = f'<strong class="duel-none duel-note">{esc(note)}</strong>'
+            else:
+                price_html = '<strong class="duel-none">—</strong>'
         else:
             lp = to_num(side.get("listPrice"))
             was = f"<s>{fmt_won(side['listPrice'])}</s>" if (lp is not None and lp > num) else ""
@@ -631,9 +638,12 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
             f'{PLATFORM_SHORT[key]} {fmt_won(side["price"])} · 가격 비교 막대 {width}%'
             if num is not None else f"{PLATFORM_SHORT[key]} 가격 미확인"
         )
+        side_name = str(side.get("name") or "").strip()
+        side_name_html = f'<p class="duel-product">{esc(side_name)}</p>' if side_name else ""
         return f"""
       <div class="duel-card{' is-winner' if is_winner else ''}">
         <div class="duel-top"><span class="duel-platform {plat_cls}">{PLATFORM_FULL[key]}</span>{chip_html}</div>
+        {side_name_html}
         <div class="duel-price">{price_html}</div>
         <div class="duel-bar" role="img" aria-label="{attr(bar_label)}"><span style="width:{width}%"></span></div>
         <dl class="duel-meta">
@@ -665,10 +675,19 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
 
     name_html = f"<h3>{esc(product.get('name', '상품 이름'))}</h3>"
     image_src = product.get("image")
+    image_is_text_card = bool(image_src) and str(image_src).split("?")[0].lower().endswith(".svg")
     if image_src:
         pos = product.get("imagePos")
         pos_style = f' style="object-position:{attr(pos)}"' if pos else ""
-        hero_html = f"""
+        if image_is_text_card:
+            # 자체 제작 SVG 텍스트 카드(제목·가격이 이미 이미지 안에 있음): 오버레이 제목·칩을 덮지 않고 카드 그대로 보여준다.
+            hero_html = f"""
+  <div class="product-hero text-card">
+    <img class="product-hero-img" src="{attr(image_src)}" alt="{attr(product.get('imageAlt') or product.get('name', '상품 이미지'))}" width="1200" height="750" loading="lazy" decoding="async"{pos_style}>
+    <h3 class="sr-only">{esc(product.get('name', '상품 이름'))}</h3>
+  </div>"""
+        else:
+            hero_html = f"""
   <div class="product-hero">
     <img class="product-hero-img" src="{attr(image_src)}" alt="{attr(product.get('imageAlt') or product.get('name', '상품 이미지'))}" width="1200" height="750" loading="lazy" decoding="async"{pos_style}>
     <div class="product-hero-top">{''.join(top_chips)}</div>
@@ -806,10 +825,12 @@ def render_compare_section(post: dict, cfg: dict) -> str:
     if not products:
         return ""
     cards = "\n".join(render_product_card(p, post, cfg) for p in products)
+    title = post.get("compareTitle") or "쿠팡 vs 토스, 누가 더 싼가?"
+    lead = post.get("compareLead") or "가격·배송·혜택은 작성 시점 기준이며 실시간으로 달라질 수 있습니다. 구매 전 판매 페이지에서 최종 가격과 조건을 확인하세요."
     return f"""
 <section class="compare-section" id="compare" aria-labelledby="compare-title">
-  <h2 id="compare-title">쿠팡 vs 토스, 누가 더 싼가?</h2>
-  <p class="compare-lead">가격·배송·혜택은 작성 시점 기준이며 실시간으로 달라질 수 있습니다. 구매 전 판매 페이지에서 최종 가격과 조건을 확인하세요.</p>
+  <h2 id="compare-title">{render_inline(title, cfg)}</h2>
+  <p class="compare-lead">{render_inline(lead, cfg)}</p>
   {cards}
 </section>"""
 
