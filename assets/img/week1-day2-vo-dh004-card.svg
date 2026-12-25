@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="보아르 파인F2000 미니 제습기 VO-DH004 쿠팡 확인가 92,000원과 토스 데비하우스 미니 제습기 DB-DH7 1.8L 추적가 59,000원을 나란히 적은 오늘의픽 자체 제작 텍스트 카드">
+  <defs>
+    <linearGradient id="dbg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101a3a"/>
+      <stop offset="1" stop-color="#1d4a6b"/>
+    </linearGradient>
+    <linearGradient id="dpill2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c9bff"/>
+      <stop offset="1" stop-color="#6fe7d1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#dbg2)"/>
+  <circle cx="1050" cy="120" r="210" fill="#7c9bff" opacity="0.18"/>
+  <circle cx="120" cy="690" r="190" fill="#6fe7d1" opacity="0.10"/>
+  <rect x="64" y="60" width="360" height="52" rx="26" fill="url(#dpill2)"/>
+  <text x="88" y="95" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="800" fill="#0c1630">계절가전 · 9만 원대 듀얼 펠티어</text>
+  <text x="64" y="228" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="72" font-weight="900" fill="#ffffff">보아르 파인F2000 미니 제습기</text>
+  <text x="64" y="296" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="36" font-weight="700" fill="#bcd0f2">VO-DH004 · 듀얼 펠티어 0.75L/일 · 1.89L · 30㎡ · 40W</text>
+  <rect x="64" y="356" width="520" height="210" rx="28" fill="#ffffff"/>
+  <text x="96" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#4338ca">쿠팡 확인가 (2026-12-26)</text>
+  <text x="96" y="492" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="80" font-weight="900" fill="#101827">92,000원</text>
+  <text x="96" y="538" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="600" fill="#64748b">보아르 VO-DH004 · 로켓배송 · 듀얼 펠티어 40W</text>
+  <rect x="616" y="356" width="520" height="210" rx="28" fill="#0a1326" stroke="#3b5fa8" stroke-width="3"/>
+  <text x="648" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#9fc2ff">토스쇼핑 쉐어링크</text>
+  <rect x="920" y="376" width="192" height="42" rx="21" fill="#0f9d76"/>
+  <text x="1016" y="405" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">30일 내 최저가</text>
+  <text x="648" y="488" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="78" font-weight="900" fill="#ffffff">59,000원</text>
+  <text x="648" y="524" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="22" font-weight="600" fill="#a8b9d8">데비하우스 DB-DH7 1.8L · 정가 99,000원 40% 할인</text>
+  <text x="648" y="554" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="22" font-weight="700" fill="#7ff0c4">제습기 11위 · 평점 5.0(1) · 2026-12-21 추적가</text>
+  <text x="64" y="612" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="700" fill="#bcd0f2">※ 모델이 다릅니다 · 쿠팡 보아르 0.75L/일 92,000원 vs 토스 데비하우스 0.3L/일 59,000원</text>
+  <rect x="64" y="636" width="1072" height="58" rx="29" fill="#ffffff" opacity="0.10"/>
+  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="20" font-weight="700" fill="#dbe6ff">오늘의픽 자체 제작 텍스트 카드 · 토스가는 외부 가격 추적(지름알림, 2026-12-21) 기준 · 결제 전 토스 앱 확인</text>
+</svg>
