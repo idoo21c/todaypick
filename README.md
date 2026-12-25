@@ -19,8 +19,9 @@ today-pick-blog/
 ├── README.md                   # 이 문서 (운영 매뉴얼)
 ├── .gitignore                  # dist/ 등 제외
 ├── content/
-│   ├── posts/
-│   │   └── 2026-12-24-sample-year-end-cleaning-humidifier.json  # 샘플 초안(status: draft)
+│   ├── posts/                  # 발행 글만 (status: published)
+│   ├── _archive/
+│   │   └── 2026-12-24-sample-year-end-cleaning-humidifier.json  # 샘플 초안 보관(빌드 제외)
 │   └── pages/
 │       ├── about.json           # /about/
 │       ├── disclosure.json      # /disclosure/  (제휴 고지)
@@ -54,7 +55,7 @@ today-pick-blog/
 | `_headers` | Cloudflare Pages 헤더 설정 |
 
 **JSON-LD**: 모든 페이지에 `WebSite`, 홈·카테고리·포스트에 `ItemList`, 포스트에 `Article`·`FAQPage`·`BreadcrumbList`, OG/Twitter Card, `canonical` 자동 삽입.
-**초안(`status: draft`)**: `noindex`로 표시되고 sitemap·RSS·feed.json에서는 제외됩니다. (미리보기는 홈/카테고리에 "초안" 배지로 노출)
+**초안(`status: draft`)**: 공개 빌드(dist)에서 완전히 제외됩니다(홈·카테고리·`dist/p/`·sitemap·RSS·feed.json 미포함). 원본은 `content/_archive/`에 보관합니다.
 
 ---
 
@@ -72,7 +73,7 @@ python3 -m http.server 8787 --directory dist   # 로컬 미리보기 → http://
 - HTML 태그 짝 불일치, `<h1>` 1개, title/description/OG/Twitter/canonical
 - 빈 링크·깨진 내부 링크·깨진 리소스
 - 제휴 링크의 `rel="sponsored noopener noreferrer" target="_blank"` 누락
-- 제휴 글 최상단 대가성 문구 위치 (`<h1>`보다 위)
+- 제휴 글 본문 하단 대가성 문구 위치 (작은 회색 안내, 상단 배너 없음)
 - JSON-LD 파싱, sitemap·RSS XML 파싱, feed.json 파싱
 - 초안 글이 sitemap·RSS·feed.json에 새는지 여부
 - 외부 폰트(`fonts.googleapis` / `@import`) 포함 여부
@@ -99,7 +100,7 @@ python3 -m http.server 8787 --directory dist   # 로컬 미리보기 → http://
 | `tagline` | | 홈 히어로·제목·소개 문구 |
 | `description` | | 사이트 기본 설명 (OG·JSON-LD·피드) |
 | `contactEmail` | `"contact@todaypick.example"` | 소개·개인정보처리방침 문의 주소 (실제 메일로 교체) |
-| `disclosureText` | *(공정위 표준 문구)* | 모든 제휴 글 최상단 배너 + 푸터 + 고지 페이지에 자동 삽입. 아래 문구를 유지하세요. |
+| `disclosureText` | *(공정위 표준 문구)* | 모든 제휴 글 본문 하단 고지 + 푸터 + 고지 페이지에 자동 삽입. 아래 문구를 유지하세요. |
 | `coupangChannelNote` | | 제휴 고지 페이지의 쿠팡 파트너스 채널 안내. 실제 채널명으로 교체 |
 | `tossNote` | | 제휴 고지 페이지의 토스쇼핑 쉐어링크 안내. 비사업자 개인 계정·원천세 기준 반영 |
 | `indexNowKey` | `"REPLACE_WITH_INDEXNOW_KEY"` | 실제 키(8~128자 영문·숫자·`-`·`_`)를 넣으면 빌드 시 `dist/<key>.txt` 자동 생성. 플레이스홀더면 미생성 |
@@ -126,7 +127,7 @@ python3 -m http.server 8787 --directory dist   # 로컬 미리보기 → http://
 | `status` | ✅ | `"draft"` 또는 `"published"` |
 | `category` | ✅ | `deals` · `best` · `steady` · `season` |
 | `publishedAt` / `updatedAt` | ✅ | ISO 8601 (`2026-12-24T09:00:00+09:00`) |
-| `affiliate` | ✅ | `true`면 최상단 대가성 배너 자동 삽입 |
+| `affiliate` | ✅ | `true`면 본문 하단 대가성 고지 자동 삽입 |
 | `summaryPoints` | 권장 | "한눈에 보기" 박스 목록 |
 | `intro` | 권장 | 도입 문단 배열 |
 | `products[]` | 제휴 글 ✅ | 상품별 쿠팡/토스 가격·배송·평점·혜택·장단점·추천 대상·링크 |
@@ -174,14 +175,14 @@ python3 -m http.server 8787 --directory dist   # 로컬 미리보기 → http://
 
 | 항목 | 자동 처리 |
 | --- | --- |
-| 대가성 문구 | `affiliate: true` 글의 **최상단**(제목 `<h1>` 위)에 노란 배너로 삽입. 문구: `이 게시물은 쿠팡 파트너스 및 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.` |
+| 대가성 문구 | `affiliate: true` 글의 **본문 하단**에 작은 회색 텍스트로 삽입. 문구: `이 게시물은 쿠팡 파트너스 및 토스쇼핑 쉐어링크 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.` |
 | 제휴 링크 속성 | `link.coupang.com` / `sharelink.toss.im` / `toss.shopping` 링크는 자동으로 `rel="sponsored noopener noreferrer" target="_blank"` + `data-affiliate="true"` 처리 (본문 마크다운 링크 포함 후처리) |
 | 이미지 원칙 | 상품 카드 HTML 주석 + `imageNote` 노출 + 고지 페이지에 명시 |
 | 가격 비교표 | 제품별 **쿠팡가 vs 토스가**, 정가·할인율, 배송(로켓/무료배송), 평점, 혜택, 구매 버튼 |
 | 장단점·추천 대상 | 상품별 장점 / 단점 / 이런 분께 추천 3분할 카드 |
 | FAQ 아코디언 | `<details>` 네이티브 아코디언 + `FAQPage` JSON-LD |
 | 가격 변동 고지 | 비교 섹션·FAQ·푸터에 자동 문구 |
-| 초안 보호 | `status: draft` → `noindex` + sitemap/RSS/feed 제외 + 화면에 초안 배지 |
+| 초안 보호 | `status: draft` → 공개 빌드(dist)에서 제외(페이지·목록·피드 미생성) |
 
 ### 글 쓸 때 지켜야 할 것
 
@@ -287,7 +288,7 @@ git push -u origin main
 - 제휴 링크 **4개**(쿠팡 2 + 토스 2) 모두 `rel="sponsored noopener noreferrer" target="_blank"` 통과 — 전부 `PLACEHOLDER` 자리표시자
 - 내부 링크/리소스 **199개** 검사, 깨진 링크 **0건**
 - JSON-LD **19블록** (`WebSite`, `Article`, `ItemList`, `FAQPage`, `BreadcrumbList`) 파싱 오류 0
-- 대가성 문구: 제휴 글 1/1 **최상단** 확인
+- 대가성 문구: 제휴 글 1/1 **본문 하단** 확인
 - `sitemap.xml` 8 URL · `rss.xml` 0건 · `feed.json` 0건 (샘플 초안은 `draft`라서 제외. `published`로 바꾸면 자동 포함)
 - IndexNow 키 파일: 미생성 (자리표시자)
 - **검증 결과: PASS — 오류 0건**

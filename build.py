@@ -395,12 +395,12 @@ def site_footer(cfg: dict) -> str:
 </footer>"""
 
 
-def disclosure_banner(cfg: dict) -> str:
+def post_disclosure_bottom(cfg: dict) -> str:
+    """제휴 글 본문 하단 고지 — 작고 얇은 회색 안내(1~2줄, 노란 배경·테두리 없음)."""
     return f"""
-<div class="disclosure-banner" role="note" aria-label="제휴 활동 고지">
-  <span class="disclosure-label">제휴 활동 고지 · 꼭 확인해 주세요</span>
-  <p>{esc(cfg['disclosureText'])}</p>
-</div>"""
+      <div class="post-disclosure-bottom" role="note" aria-label="제휴 활동 고지">
+        <p>{esc(cfg['disclosureText'])} 가격·재고·쿠폰은 실시간으로 변동될 수 있으니 구매 전 판매 페이지에서 최종 조건을 확인하세요.</p>
+      </div>"""
 
 
 def draft_notice(post: dict) -> str:
@@ -571,6 +571,10 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
     savings = savings_for_product(product)
     cheaper = savings["side"]
     diff = savings["diff"]
+    # 채널별 상품(모델·용량·사이즈)이 다를 때: "최저가" 대신 "더 저렴"으로 표기하고 비교 주의 문구를 붙인다.
+    compare_note = str(product.get("compareNote") or "").strip()
+    winner_label = "더 저렴" if compare_note else "최저가"
+    caveat_html = f'<p class="duel-caveat">{render_inline(compare_note, cfg)}</p>' if compare_note else ""
     if savings["equal"]:
         diff_html = f"<strong>두 채널 판매가 동일</strong> · {basis}"
         punch_html = "동일가 <b>승부!</b>"
@@ -594,7 +598,7 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
             if note:
                 return f'<span class="muted">{esc(note)}</span>'
             return "—"
-        best = '<span class="best-flag">최저가</span>' if is_best else ""
+        best = f'<span class="best-flag">{winner_label}</span>' if is_best else ""
         was = ""
         lp = to_num(side.get("listPrice"))
         p = to_num(side.get("price"))
@@ -616,7 +620,7 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
         is_fast = is_fast_shipping(side)
         chips = []
         if is_winner:
-            chips.append('<span class="chip chip-win">🏆 최저가</span>')
+            chips.append(f'<span class="chip chip-win">🏆 {winner_label}</span>')
         if is_fast:
             chips.append('<span class="chip chip-fast">⚡ 내일 도착</span>')
         chip_html = f'<span class="duel-chips">{"".join(chips)}</span>' if chips else ""
@@ -633,6 +637,11 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
             pct = discount_pct(side.get("price"), side.get("listPrice"))
             off = f'<span class="duel-off">-{pct}%</span>' if pct else ""
             price_html = f'<strong>{fmt_won(side["price"])}</strong>{was}{off}'
+        side_price_note = str(side.get("priceNote") or "").strip()
+        footnote_html = (
+            f'<p class="duel-footnote">{render_inline(side_price_note, cfg)}</p>'
+            if (num is not None and side_price_note) else ""
+        )
         width = bar_pct(num)
         bar_label = (
             f'{PLATFORM_SHORT[key]} {fmt_won(side["price"])} · 가격 비교 막대 {width}%'
@@ -645,6 +654,7 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
         <div class="duel-top"><span class="duel-platform {plat_cls}">{PLATFORM_FULL[key]}</span>{chip_html}</div>
         {side_name_html}
         <div class="duel-price">{price_html}</div>
+        {footnote_html}
         <div class="duel-bar" role="img" aria-label="{attr(bar_label)}"><span style="width:{width}%"></span></div>
         <dl class="duel-meta">
           <div><dt>배송</dt><dd>{render_inline(side.get('shipping', '판매 페이지 확인'), cfg)}</dd></div>
@@ -757,6 +767,7 @@ def render_product_card(product: dict, post: dict, cfg: dict) -> str:
     <section class="price-duel" aria-label="{attr(product.get('name', '상품'))} 쿠팡·토스 가격 비교">
       {duel_card('coupang', cp)}
       {duel_card('toss', ts)}
+      {caveat_html}
     </section>
     {reasons_html}
     <div class="fit-grid">
@@ -1102,21 +1113,52 @@ def sort_posts(posts: list[dict]) -> list[dict]:
     return sorted(posts, key=lambda p: (parse_dt(p.get("publishedAt")), p.get("slug", "")), reverse=True)
 
 
+def hero_image_of(post: dict | None) -> str | None:
+    """홈 히어로에 쓸 이미지 — 글 전용 heroImage → 대표 커버 coverImage 순서."""
+    if not post:
+        return None
+    return post.get("heroImage") or post.get("coverImage")
+
+
+def pick_featured(posts: list[dict]) -> dict | None:
+    """홈 히어로 featured 글 선택. published 글을 draft보다 항상 우선한다.
+
+    같은 상태 안에서는 히어로 이미지(heroImage/coverImage)가 있는 글을 먼저 고른다.
+    """
+    ordered = sort_posts(posts)
+    pools = (
+        [p for p in ordered if p.get("status") == "published"],
+        [p for p in ordered if p.get("status") != "published"],
+    )
+    for pool in pools:
+        if not pool:
+            continue
+        with_image = next((p for p in pool if hero_image_of(p)), None)
+        return with_image or pool[0]
+    return None
+
+
 def render_home_hero(cfg: dict, featured: dict | None) -> str:
-    if featured and featured.get("coverImage"):
+    cover = hero_image_of(featured)
+    if featured and cover:
         headline = featured.get("heroHeadline") or featured["title"]
-        cover = featured["coverImage"]
-        badges = featured.get("coverBadges") or auto_cover_badges(featured)
+        badges = featured.get("heroBadges") or featured.get("coverBadges") or auto_cover_badges(featured)
         badge_html = "".join(f"<span>{esc(str(b))}</span>" for b in badges[:3])
         savings = post_savings(featured)
         is_draft = featured.get("status", "draft") != "published"
-        if savings:
+        strip_label = featured.get("heroStripLabel") or "오늘의 가격차"
+        if featured.get("heroStrip"):
+            strip_main = str(featured["heroStrip"])
+        elif savings:
             strip_main = f"{PLATFORM_SUBJECT[savings['side']]} 최대 {fmt_won(savings['max'])} 더 싸다!"
         else:
             strip_main = "같은 상품, 쿠팡 vs 토스 나란히 비교"
-        note = "예시 가격 기준" if is_draft else "작성 시점 기준"
-        pos = featured.get("coverImagePos")
+        note = featured.get("heroStripNote") or ("예시 가격 기준" if is_draft else "작성 시점 기준")
+        pos = featured.get("heroImagePos") or featured.get("coverImagePos")
         pos_style = f' style="object-position:{attr(pos)}"' if pos else ""
+        hero_alt = featured.get("heroImageAlt") or featured.get("coverAlt") or featured["title"]
+        cat_key = featured["category"]
+        cat_name = cfg["categories"][cat_key]["name"]
         slug = attr(featured["slug"])
         return f"""
   <section class="hero hero-featured">
@@ -1127,24 +1169,52 @@ def render_home_hero(cfg: dict, featured: dict | None) -> str:
         <p class="lead">{esc(featured['description'])}</p>
         <div class="hero-actions">
           <a class="btn btn-primary btn-lg" href="/p/{slug}/">가격 비교 바로 보기 →</a>
-          <a class="btn btn-ghost" href="/deals/">오늘만 특가 전체</a>
+          <a class="btn btn-ghost" href="/{attr(cat_key)}/">{esc(cat_name)} 전체</a>
         </div>
         <ul class="hero-points">
           <li>쿠팡 파트너스 × 토스쇼핑 쉐어링크 판매가 나란히 비교</li>
           <li>특징·구매 이유·사면 안 되는 사람까지 상품 카드 한 장에</li>
-          <li>모든 제휴 글 최상단에 대가성 문구 고지</li>
+          <li>제휴 글 본문 하단에 대가성 문구 고지</li>
         </ul>{visitor_badge_html()}
       </div>
       <div class="hero-visual">
         <a class="hero-cover" href="/p/{slug}/" aria-label="{attr(featured['title'])} 가격 비교 보기">
-          <img src="{attr(cover)}" alt="{attr(featured.get('coverAlt') or featured['title'])}" width="864" height="1152" fetchpriority="high" decoding="async"{pos_style}>
+          <img src="{attr(cover)}" alt="{attr(hero_alt)}" width="864" height="1152" fetchpriority="high" decoding="async"{pos_style}>
           <span class="hero-cover-badges">{badge_html}</span>
           <span class="hero-cover-strip">
-            <small>오늘의 가격차</small>
+            <small>{esc(strip_label)}</small>
             <strong>{esc(strip_main)}</strong>
             <em>{esc(note)} · {esc(cfg['siteName'])} 자체 제작 이미지</em>
           </span>
         </a>
+      </div>
+    </div>
+  </section>"""
+    if featured:
+        # 이미지 없는 featured 글: 카드형 히어로 — 좌측 카피 + 우측에 대표 글 카드를 그대로 렌더해 글 페이지로 연결
+        headline = featured.get("heroHeadline") or featured["title"]
+        cat_key = featured["category"]
+        cat_name = cfg["categories"][cat_key]["name"]
+        slug = attr(featured["slug"])
+        return f"""
+  <section class="hero hero-featured hero-cardmode">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">DAILY PICK · 오늘의 핫딜 비교</p>
+        <h1>{render_inline(headline, cfg)}</h1>
+        <p class="lead">{esc(featured['description'])}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="/p/{slug}/">가격 비교 바로 보기 →</a>
+          <a class="btn btn-ghost" href="/{attr(cat_key)}/">{esc(cat_name)} 전체</a>
+        </div>
+        <ul class="hero-points">
+          <li>쿠팡 파트너스 × 토스쇼핑 쉐어링크 판매가 나란히 비교</li>
+          <li>특징·구매 이유·사면 안 되는 사람까지 상품 카드 한 장에</li>
+          <li>제휴 글 본문 하단에 대가성 문구 고지</li>
+        </ul>{visitor_badge_html()}
+      </div>
+      <div class="hero-visual hero-visual-card">
+        {render_post_card(featured, cfg)}
       </div>
     </div>
   </section>"""
@@ -1162,7 +1232,7 @@ def render_home_hero(cfg: dict, featured: dict | None) -> str:
         <ul class="hero-points">
           <li>쿠팡 파트너스 × 토스쇼핑 쉐어링크 판매가 나란히 비교</li>
           <li>장점·단점·추천 대상까지 한눈에 정리</li>
-          <li>모든 제휴 글 최상단에 대가성 문구 고지</li>
+          <li>제휴 글 본문 하단에 대가성 문구 고지</li>
         </ul>{visitor_badge_html()}
       </div>
       <div class="hero-card" aria-hidden="true">
@@ -1180,7 +1250,7 @@ def build_home(cfg: dict, posts: list[dict]) -> str:
     ordered = sort_posts(posts)
     counts = Counter(p["category"] for p in posts)
     cards = "\n".join(render_post_card(p, cfg) for p in ordered)
-    featured = next((p for p in ordered if p.get("coverImage")), ordered[0] if ordered else None)
+    featured = pick_featured(posts)
     latest = f'<div class="post-grid">{cards}</div>' if cards else (
         '<div class="empty-state"><h3>곧 첫 픽이 올라옵니다</h3>'
         '<p>content/posts/ 에 첫 글을 올리고 status를 published로 바꾸면 이곳에 나타납니다.</p>'
@@ -1227,7 +1297,7 @@ def build_home(cfg: dict, posts: list[dict]) -> str:
       </div>
       <div class="trust-grid">
         <div class="trust-item"><span aria-hidden="true">⚖️</span><h3>쿠팡 vs 토스 나란히 비교</h3><p>같은 상품의 판매가·배송·혜택·장단점을 한 표에서 비교하고, 추천 대상을 좁혀 씁니다.</p></div>
-        <div class="trust-item"><span aria-hidden="true">📌</span><h3>대가성 문구 최상단 고지</h3><p>모든 제휴 글의 맨 위에 수수료 제공 사실을 먼저 알리고, 제휴 링크에는 sponsored 속성을 붙입니다.</p></div>
+        <div class="trust-item"><span aria-hidden="true">📌</span><h3>대가성 문구 하단 고지</h3><p>모든 제휴 글의 본문 하단에 수수료 제공 사실을 안내하고, 제휴 링크에는 sponsored 속성을 붙입니다.</p></div>
         <div class="trust-item"><span aria-hidden="true">🖼️</span><h3>이미지 원본 편집 금지</h3><p>토스쇼핑 상품 이미지는 크롭·합성·편집하지 않고, 원본 그대로 또는 자체 제작 비교 카드·텍스트 UI만 씁니다.</p></div>
       </div>
       <p class="site-disclosure-note">{esc(cfg['disclosureText'])} 가격·재고·쿠폰은 실시간으로 변동될 수 있으니 구매 전 판매 페이지에서 최종 조건을 확인하세요.</p>
@@ -1351,7 +1421,8 @@ def build_post(cfg: dict, post: dict, all_posts: list[dict]) -> str:
   <div class="post-grid">{"".join(render_post_card(p, cfg) for p in related)}</div>
 </section>"""
 
-    disclosure_html = disclosure_banner(cfg) if is_affiliate else ""
+    disclosure_html = post_disclosure_bottom(cfg) if is_affiliate else ""
+    bottom_note = disclosure_html or f'<p class="site-disclosure-note">{esc(cfg["disclosureText"])} 가격·재고·쿠폰은 실시간으로 변동될 수 있으니 구매 전 판매 페이지에서 최종 조건을 확인하세요.</p>'
     draft_html = draft_notice(post)
     cover = post.get("coverImage")
     cover_html = ""
@@ -1372,7 +1443,6 @@ def build_post(cfg: dict, post: dict, all_posts: list[dict]) -> str:
   <div class="container">
     {render_breadcrumb([("홈", "/"), (cat["name"], f"/{cat_key}/"), (post["title"], None)])}
     <article class="article-container">
-      {disclosure_html}
       {draft_html}
       <header class="post-header">
         <div class="post-card-meta">{badges}</div>
@@ -1386,7 +1456,7 @@ def build_post(cfg: dict, post: dict, all_posts: list[dict]) -> str:
       {compare_html}
       {faq_html}
       {related_html}
-      <p class="site-disclosure-note">{esc(cfg['disclosureText'])} 가격·재고·쿠폰은 실시간으로 변동될 수 있으니 구매 전 판매 페이지에서 최종 조건을 확인하세요.</p>
+      {bottom_note}
     </article>
   </div>
 </main>"""
@@ -1591,7 +1661,7 @@ def build_robots(cfg: dict) -> str:
     return (
         "User-agent: *\n"
         "Allow: /\n"
-        "# 초안(status: draft) 페이지는 meta robots noindex로 표시되며 sitemap에서 제외됩니다.\n\n"
+        "# 초안(status: draft) 글은 공개 빌드에서 제외되며 sitemap·RSS·feed.json에 포함되지 않습니다.\n\n"
         f"Sitemap: {base}/sitemap.xml\n"
     )
 
@@ -1608,7 +1678,7 @@ def build_llms_txt(cfg: dict, posts: list[dict]) -> str:
         f"- 주소: {base}/",
         "- 언어: 한국어 (ko-KR)",
         "- 운영 방식: 데일리 1편, 쿠팡 파트너스 × 토스쇼핑 쉐어링크 가격 비교",
-        "- 제휴 고지: 모든 제휴 글 최상단에 대가성 문구 표시, 제휴 링크에 rel=\"sponsored noopener noreferrer\"",
+        "- 제휴 고지: 모든 제휴 글 본문 하단에 대가성 문구 표시, 제휴 링크에 rel=\"sponsored noopener noreferrer\"",
         "- 이미지 원칙: 토스쇼핑 상품 원본 이미지는 크롭·합성·편집 금지(원본 그대로 또는 자체 제작 비교 카드·텍스트 UI)",
         "",
         "## 주요 페이지",
@@ -1625,7 +1695,7 @@ def build_llms_txt(cfg: dict, posts: list[dict]) -> str:
         "## 포스트",
     ])
     for post in sort_posts(posts):
-        status = "공개" if post.get("status", "draft") == "published" else "초안(비공개·noindex)"
+        status = "공개" if post.get("status", "draft") == "published" else "초안(빌드 제외)"
         lines.append(f"- [{post['title']}]({base}/p/{post['slug']}/): {post['description']} ({status})")
     lines.extend([
         "",
@@ -1727,14 +1797,15 @@ def build(out_dir: Path) -> dict:
 
     published = [p for p in posts if p.get("status") == "published"]
 
-    # HTML pages
-    write_text(out_dir / "index.html", normalize_affiliate_anchors(build_home(cfg, posts)))
+    # HTML pages — 초안(draft) 글은 공개 빌드(dist)에 아예 포함하지 않는다.
+    # (원본이 필요하면 content/_archive/에 보관한다. 방문자는 발행 글만 볼 수 있다.)
+    write_text(out_dir / "index.html", normalize_affiliate_anchors(build_home(cfg, published)))
     for key in cfg.get("categoryOrder", list(cfg["categories"].keys())):
-        write_text(out_dir / key / "index.html", normalize_affiliate_anchors(build_category(cfg, key, posts)))
-    for post in posts:
-        write_text(out_dir / "p" / post["slug"] / "index.html", normalize_affiliate_anchors(build_post(cfg, post, posts)))
+        write_text(out_dir / key / "index.html", normalize_affiliate_anchors(build_category(cfg, key, published)))
+    for post in published:
+        write_text(out_dir / "p" / post["slug"] / "index.html", normalize_affiliate_anchors(build_post(cfg, post, published)))
     for page in pages:
-        write_text(out_dir / page["slug"] / "index.html", normalize_affiliate_anchors(build_static_page(cfg, page, posts)))
+        write_text(out_dir / page["slug"] / "index.html", normalize_affiliate_anchors(build_static_page(cfg, page, published)))
     write_text(out_dir / "404.html", normalize_affiliate_anchors(build_404(cfg)))
 
     # Feeds and crawler files
@@ -1742,7 +1813,7 @@ def build(out_dir: Path) -> dict:
     write_text(out_dir / "rss.xml", build_rss(cfg, published))
     write_text(out_dir / "robots.txt", build_robots(cfg))
     write_text(out_dir / "feed.json", build_feed_json(cfg, published))
-    write_text(out_dir / "llms.txt", build_llms_txt(cfg, posts))
+    write_text(out_dir / "llms.txt", build_llms_txt(cfg, published))
     indexnow_written = write_indexnow_key(cfg, out_dir)
 
     return {
@@ -1925,7 +1996,7 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
     expected_files = [
         "index.html", "404.html",
         *[f"{k}/index.html" for k in cfg.get("categoryOrder", list(cfg["categories"].keys()))],
-        *[f"p/{p['slug']}/index.html" for p in posts],
+        *[f"p/{p['slug']}/index.html" for p in published],
         *[f"{slug}/index.html" for slug in ("about", "disclosure", "privacy")],
         "sitemap.xml", "rss.xml", "robots.txt", "feed.json", "llms.txt",
         "assets/style.css", "assets/app.js", "assets/favicon.svg",
@@ -2083,14 +2154,22 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
                     disclosure_text = cfg.get("disclosureText", "")
                     if not all(tok in disclosure_text for tok in REQUIRED_DISCLOSURE_TOKENS):
                         errors.append("config.disclosureText에 필수 대가성 문구 요소가 빠졌습니다.")
-                    if disclosure_text not in doc:
-                        errors.append(f"{rel}: 최상단 대가성 문구 누락")
-                    elif doc.find(disclosure_text) > doc.find("<h1"):
-                        errors.append(f"{rel}: 대가성 문구가 <h1>보다 아래에 있습니다 (최상단이어야 함).")
+                    # 대가성 문구는 본문 하단 고지 영역에만 배치한다 (상단 배너 제거).
+                    main_start, main_end = doc.find("<main"), doc.find("</main>")
+                    main_html = doc[main_start:main_end] if main_start != -1 and main_end != -1 else ""
+                    h1_pos = main_html.find("<h1")
+                    disclosure_pos = main_html.find(disclosure_text)
+                    if disclosure_pos == -1:
+                        errors.append(f"{rel}: 대가성 문구 누락 (본문 하단 고지)")
+                    elif h1_pos != -1 and disclosure_pos < h1_pos:
+                        errors.append(f"{rel}: 대가성 문구가 본문 상단에 있습니다 (본문 하단 고지 영역에만 배치).")
                     else:
                         stats["disclosure_ok"] += 1
-                    if "disclosure-banner" not in doc:
-                        errors.append(f"{rel}: disclosure-banner 컴포넌트 누락")
+                    if "disclosure-banner" in main_html:
+                        errors.append(f"{rel}: 상단 대가성 배너(disclosure-banner)가 남아 있습니다.")
+                    bottom_match = re.search(r'<div class="post-disclosure-bottom"[^>]*>(.*?)</div>', main_html, re.S)
+                    if not bottom_match or disclosure_text not in bottom_match.group(1):
+                        errors.append(f"{rel}: 본문 하단 고지 영역(post-disclosure-bottom)에 대가성 문구가 없습니다.")
 
                 products = post.get("products") or []
                 if products:
@@ -2113,6 +2192,15 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
 
         # sitemap / rss should never leak drafts
         # (handled below globally)
+
+    # 초안(draft) 글은 공개 빌드에서 완전히 제외된다 — 페이지·링크가 하나도 남아 있으면 안 된다
+    for draft in draft_slugs:
+        if (out_dir / "p" / draft / "index.html").exists():
+            errors.append(f"dist/p/{draft}/index.html: 초안(draft) 글 페이지가 공개 빌드에 포함되었습니다.")
+        for file_path in html_files:
+            rel_html = file_path.relative_to(out_dir).as_posix()
+            if f'href="/p/{draft}/"' in file_path.read_text(encoding="utf-8"):
+                errors.append(f"{rel_html}: 초안(draft) 글 링크가 공개 페이지에 노출되었습니다 ({draft})")
 
     # XML / JSON validation
     sitemap_path = out_dir / "sitemap.xml"
@@ -2213,6 +2301,16 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
         home_text = home_doc.read_text(encoding="utf-8")
         if "data-visit-badge" not in home_text or VISIT_ENDPOINT not in home_text:
             errors.append("index.html: 금일 입장 카운터 배지(data-visit-badge / /api/visit) 누락")
+        # 홈 히어로 featured 글은 published를 draft보다 우선해야 한다
+        hero_match = re.search(r'<section class="hero[^"]*">(.*?)</section>', home_text, re.S)
+        if hero_match and published:
+            hero_slugs = set(re.findall(r'href="/p/([^/"]+)/"', hero_match.group(1)))
+            published_slugs = {p["slug"] for p in published}
+            if hero_slugs and not (hero_slugs & published_slugs):
+                errors.append(
+                    "index.html: 홈 히어로가 발행 글(published)이 아닌 글을 가리킵니다 "
+                    f"({', '.join(sorted(hero_slugs))})"
+                )
     elif not home_doc.is_file():
         errors.append("index.html: 금일 입장 카운터 배지를 확인할 홈 파일이 없습니다.")
     for rel_asset, needle in (("assets/app.js", "data-visit-badge"), ("assets/style.css", ".visitor-badge")):
@@ -2279,7 +2377,7 @@ def print_report(result: dict, ok: bool, errors: list[str], stats: dict) -> None
     print(f"내부 링크/자원 : {stats.get('internal_links', 0)}개 검사 · 깨진 링크 {sum(1 for e in errors if '깨진' in e)}건")
     types = ", ".join(f"{k}×{v}" for k, v in sorted(stats.get("jsonld_types", {}).items()))
     print(f"JSON-LD        : {stats.get('jsonld_blocks', 0)}블록 · 파싱 오류 {sum(1 for e in errors if 'JSON-LD' in e)}건 · {types}")
-    print(f"대가성 문구    : 제휴 글 {stats.get('disclosure_checked', 0)}/{stats.get('disclosure_checked', 0)} 최상단 확인 (통과 {stats.get('disclosure_ok', 0)})")
+    print(f"대가성 문구    : 제휴 글 {stats.get('disclosure_checked', 0)}/{stats.get('disclosure_checked', 0)} 본문 하단 확인 (통과 {stats.get('disclosure_ok', 0)})")
     print(f"피드           : sitemap.xml {stats.get('sitemap_urls', 0)} URL · rss.xml {stats.get('rss_items', 0)}건 · feed.json {stats.get('feed_items', 0)}건")
     print(f"IndexNow 키 파일: {'생성됨 (dist/' + (cfg.get('indexNowKey') or '').strip() + '.txt)' if result.get('indexnow_written') else '미생성 (config.indexNowKey 자리표시자)'}")
     verif = []
@@ -2297,7 +2395,7 @@ def print_report(result: dict, ok: bool, errors: list[str], stats: dict) -> None
     print(f"입장 카운터    : 홈 히어로 배지 · {VISIT_ENDPOINT} (KV TODAYPICK_STATS)")
     draft_names = [p["slug"] for p in result["posts"] if p.get("status", "draft") != "published"]
     if draft_names:
-        print(f"초안(비공개·noindex): {', '.join(draft_names)}")
+        print(f"초안(빌드 제외): {', '.join(draft_names)}")
     print("-" * 58)
     if ok:
         print("검증 결과: PASS — 오류 0건")

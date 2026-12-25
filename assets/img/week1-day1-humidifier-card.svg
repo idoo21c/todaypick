@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="샤오미 스마트 가습기 2 MJJSQ05DY 쿠팡 확인가 36,950원 자체 제작 텍스트 카드">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="샤오미 스마트 가습기 2 MJJSQ05DY 쿠팡 확인가 36,950원과 토스 누오 가습기 2.5L 추적가 28,000원을 나란히 적은 오늘의픽 자체 제작 텍스트 카드">
   <defs>
     <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0f1b2d"/>
@@ -17,13 +17,16 @@
   <text x="64" y="228" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="72" font-weight="900" fill="#ffffff">샤오미 스마트 가습기 2</text>
   <text x="64" y="296" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="36" font-weight="700" fill="#a9c9ee">MJJSQ05DY · 4.5L · UV-C 살균 · 최대 350mL/h</text>
   <rect x="64" y="356" width="520" height="210" rx="28" fill="#ffffff"/>
-  <text x="96" y="408" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#c2410c">쿠팡 확인가 (2026-12-24 기준)</text>
-  <text x="96" y="496" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="86" font-weight="900" fill="#101827">36,950원</text>
-  <text x="96" y="540" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="600" fill="#64748b">쿠팡 등록명: 미지아 스마트 대용량 가습기 2 4.5L</text>
+  <text x="96" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#c2410c">쿠팡 확인가 (2026-12-24)</text>
+  <text x="96" y="492" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="80" font-weight="900" fill="#101827">36,950원</text>
+  <text x="96" y="538" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="600" fill="#64748b">샤오미 4.5L · MJJSQ05DY · 로켓직구</text>
   <rect x="616" y="356" width="520" height="210" rx="28" fill="#0b1626" stroke="#3b6fa8" stroke-width="3"/>
-  <text x="648" y="408" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#8fc6ff">토스쇼핑 쉐어링크</text>
-  <text x="648" y="486" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="52" font-weight="900" fill="#ffffff">토스 앱 확인 필요</text>
-  <text x="648" y="538" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="600" fill="#9fb4d0">공개 웹에서는 판매가가 확인되지 않습니다</text>
-  <rect x="64" y="626" width="1072" height="64" rx="32" fill="#ffffff" opacity="0.10"/>
-  <text x="92" y="666" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="700" fill="#d6e6fa">오늘의픽 자체 제작 텍스트 카드 · 실제 상품 사진 아님 · 가격은 변동될 수 있음</text>
+  <text x="648" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#8fc6ff">토스쇼핑 쉐어링크</text>
+  <rect x="932" y="376" width="180" height="42" rx="21" fill="#0f9d76"/>
+  <text x="1022" y="405" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">8,950원 저렴</text>
+  <text x="648" y="492" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="80" font-weight="900" fill="#ffffff">28,000원</text>
+  <text x="648" y="538" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="600" fill="#9fb4d0">누오 2.5L · NU-A100UH · 무료배송</text>
+  <text x="64" y="612" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="700" fill="#a9c9ee">※ 용량이 다른 모델입니다 · 쿠팡 샤오미 4.5L 36,950원 vs 토스 누오 2.5L 28,000원</text>
+  <rect x="64" y="636" width="1072" height="58" rx="29" fill="#ffffff" opacity="0.10"/>
+  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="20" font-weight="700" fill="#d6e6fa">오늘의픽 자체 제작 텍스트 카드 · 토스가는 외부 가격 추적(지름알림, 2026-12-25) 기준 · 결제 전 토스 앱 확인</text>
 </svg>
