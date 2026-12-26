@@ -939,7 +939,7 @@ def breadcrumb_schema(cfg: dict, items: list[tuple[str, str]]) -> dict:
     }
 
 
-def article_schema(post: dict, cfg: dict) -> dict:
+def article_schema(post: dict, cfg: dict, word_count: int | None = None) -> dict:
     url = full_url(cfg, f"/p/{post['slug']}/")
     published = parse_dt(post.get("publishedAt"))
     updated = parse_dt(post.get("updatedAt") or post.get("publishedAt"))
@@ -965,7 +965,10 @@ def article_schema(post: dict, cfg: dict) -> dict:
         },
         "image": [image_url],
         "isAccessibleForFree": True,
+        "timeRequired": f"PT{reading_minutes(post)}M",
     }
+    if word_count:
+        schema["wordCount"] = int(word_count)
     return schema
 
 
@@ -1506,7 +1509,7 @@ def build_post(cfg: dict, post: dict, all_posts: list[dict]) -> str:
   </div>
 </main>"""
 
-    schemas = [article_schema(post, cfg)]
+    schemas = [article_schema(post, cfg, word_count=len(re.sub(r"<[^>]+>", " ", intro_html + summary_html + sections_html + compare_html + faq_html).split()))]
     faq_s = faq_schema(post)
     if faq_s:
         schemas.append(faq_s)
@@ -1603,19 +1606,27 @@ def build_404(cfg: dict) -> str:
 # Feeds & crawler files
 # ---------------------------------------------------------------------------
 
-def build_sitemap(cfg: dict, published: list[dict]) -> str:
+def build_sitemap(cfg: dict, published: list[dict], pages: list[dict] | None = None) -> str:
     base = cfg["siteUrl"].rstrip("/")
-    today = now_kst().date().isoformat()
+    ordered = sort_posts(published)
+
+    def post_day(post: dict) -> str:
+        return parse_dt(post.get("updatedAt") or post.get("publishedAt")).date().isoformat()
+
+    # lastmod 는 실제로 바뀐 날짜만 적는다(빌드할 때마다 오늘로 바뀌면 검색엔진이 lastmod 를 무시한다).
+    latest = max((post_day(p) for p in ordered), default=now_kst().date().isoformat())
     entries: list[tuple[str, str, str, str]] = [
-        (base + "/", today, "daily", "1.0"),
+        (base + "/", latest, "daily", "1.0"),
     ]
     for key in cfg.get("categoryOrder", list(cfg["categories"].keys())):
-        entries.append((base + f"/{key}/", today, "daily", "0.8"))
+        cat_days = [post_day(p) for p in ordered if p["category"] == key]
+        entries.append((base + f"/{key}/", max(cat_days, default=latest), "daily", "0.8"))
+    page_days = {pg.get("slug"): str(pg.get("updatedAt") or "")[:10] for pg in (pages or [])}
     for slug in ("about", "disclosure", "privacy"):
-        entries.append((base + f"/{slug}/", today, "monthly", "0.4"))
-    for post in sort_posts(published):
-        updated = parse_dt(post.get("updatedAt") or post.get("publishedAt")).date().isoformat()
-        entries.append((base + f"/p/{post['slug']}/", updated, "weekly", "0.8"))
+        day = page_days.get(slug) or ""
+        entries.append((base + f"/{slug}/", day if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else latest, "monthly", "0.4"))
+    for post in ordered:
+        entries.append((base + f"/p/{post['slug']}/", post_day(post), "weekly", "0.8"))
     body = "\n".join(
         f"  <url>\n    <loc>{esc(loc)}</loc>\n    <lastmod>{esc(lastmod)}</lastmod>\n"
         f"    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>\n  </url>"
@@ -1706,7 +1717,17 @@ def build_robots(cfg: dict) -> str:
     return (
         "User-agent: *\n"
         "Allow: /\n"
-        "# 초안(status: draft) 글은 공개 빌드에서 제외되며 sitemap·RSS·feed.json에 포함되지 않습니다.\n\n"
+        "Disallow: /api/\n"
+        "# 초안(status: draft) 글은 공개 빌드에서 제외되며 sitemap·RSS·feed.json에 포함되지 않습니다.\n"
+        "\n"
+        "# 검색엔진·AI 검색·답변 서비스 (명시적으로 허용)\n"
+        "User-agent: GPTBot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\n"
+        "User-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\n"
+        "User-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: Google-Extended\nUser-agent: Applebot-Extended\n"
+        "User-agent: Bingbot\nUser-agent: Yeti\nUser-agent: Daumoa\n"
+        "Allow: /\n"
+        "Disallow: /api/\n"
+        "\n"
         f"Sitemap: {base}/sitemap.xml\n"
     )
 
@@ -1854,7 +1875,7 @@ def build(out_dir: Path) -> dict:
     write_text(out_dir / "404.html", normalize_affiliate_anchors(build_404(cfg)))
 
     # Feeds and crawler files
-    write_text(out_dir / "sitemap.xml", build_sitemap(cfg, published))
+    write_text(out_dir / "sitemap.xml", build_sitemap(cfg, published, pages))
     write_text(out_dir / "rss.xml", build_rss(cfg, published))
     write_text(out_dir / "robots.txt", build_robots(cfg))
     write_text(out_dir / "feed.json", bust_image_cache(build_feed_json(cfg, published)))
