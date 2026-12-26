@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="보아르 파인F2000 미니 제습기 VO-DH004 쿠팡 확인가 92,000원과 토스 데비하우스 미니 제습기 DB-DH7 1.8L 추적가 59,000원을 나란히 적은 오늘의픽 자체 제작 텍스트 카드">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="보아르 파인F2000 미니 제습기 VO-DH004 쿠팡 확인가 92,000원과 토스 데비하우스 미니 제습기 DB-DH7 1.8L 외부 추적가 59,000원(2026-12-21 · 실제 결제가 미확인)을 나란히 적은 오늘의픽 자체 제작 텍스트 카드">
   <defs>
     <linearGradient id="dbg2" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#101a3a"/>
@@ -26,8 +26,8 @@
   <text x="1016" y="405" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">30일 내 최저가</text>
   <text x="648" y="488" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="78" font-weight="900" fill="#ffffff">59,000원</text>
   <text x="648" y="524" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="22" font-weight="600" fill="#a8b9d8">데비하우스 DB-DH7 1.8L · 정가 99,000원</text>
-  <text x="648" y="554" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="22" font-weight="700" fill="#7ff0c4">40% 할인 · 제습기 11위 · 12-21 추적가</text>
+  <text x="648" y="554" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="22" font-weight="700" fill="#7ff0c4">40% 할인 · 제습기 11위 · 2026-12-21 추적가</text>
   <text x="64" y="612" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="700" fill="#bcd0f2">※ 모델이 다릅니다 · 쿠팡 보아르 0.75L/일 92,000원 vs 토스 데비하우스 0.3L/일 59,000원</text>
   <rect x="64" y="636" width="1072" height="58" rx="29" fill="#ffffff" opacity="0.10"/>
-  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="20" font-weight="700" fill="#dbe6ff">오늘의픽 자체 제작 텍스트 카드 · 토스가는 외부 가격 추적(지름알림, 2026-12-21) 기준 · 결제 전 토스 앱 확인</text>
+  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="18" font-weight="700" fill="#dbe6ff">오늘의픽 자체 제작 텍스트 카드 · 토스는 2026-12-21 외부 추적가 기준 · 실제 결제가 미확인(토스 앱에서 확인 필요)</text>
 </svg>
