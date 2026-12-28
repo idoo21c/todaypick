@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="신일 DC모터 2in1 습건식 무선 청소기 SVC-KSP35AT 쿠팡 확인가 57,900원(2026-12-26)과 토스쇼핑 쉐어링크 픽 휴스톰 HV-1000 77,000원(2026-12-28 외부 추적가)을 적은 오늘의픽 자체 제작 텍스트 카드">
+  <defs>
+    <linearGradient id="dbg3a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b1405"/>
+      <stop offset="1" stop-color="#7a3b12"/>
+    </linearGradient>
+    <linearGradient id="dpill3a" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb347"/>
+      <stop offset="1" stop-color="#ffd98a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#dbg3a)"/>
+  <circle cx="1050" cy="120" r="210" fill="#ffb347" opacity="0.16"/>
+  <circle cx="120" cy="690" r="190" fill="#ffd98a" opacity="0.10"/>
+  <rect x="64" y="60" width="440" height="52" rx="26" fill="url(#dpill3a)"/>
+  <text x="88" y="95" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="800" fill="#2b1405">연말 대청소 · 2in1 습건식 1픽</text>
+  <text x="64" y="228" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="72" font-weight="900" fill="#ffffff">신일 SVC-KSP35AT</text>
+  <text x="64" y="296" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="36" font-weight="700" fill="#ffd9b0">DC모터 · 5,000Pa 표기 · 최대 20분 · 40W · HEPA · 1.1kg</text>
+  <rect x="64" y="356" width="520" height="210" rx="28" fill="#ffffff"/>
+  <text x="96" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#b45309">쿠팡 확인가 (2026-12-26)</text>
+  <text x="96" y="492" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="80" font-weight="900" fill="#101827">57,900원</text>
+  <text x="96" y="538" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="600" fill="#64748b">신일 · 로켓배송 · 3주 평균 55,709원</text>
+  <rect x="616" y="356" width="520" height="210" rx="28" fill="#1c0f04" stroke="#b45309" stroke-width="3"/>
+  <text x="648" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#ffcf8a">토스쇼핑 쉐어링크</text>
+  <rect x="920" y="376" width="192" height="42" rx="21" fill="#0f9d76"/>
+  <text x="1016" y="405" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">핸디+스틱 1위</text>
+  <text x="648" y="488" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="78" font-weight="900" fill="#ffffff">77,000원</text>
+  <text x="648" y="524" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="22" font-weight="600" fill="#e2c9a8">휴스톰 HV-1000 · 정가 179,000원</text>
+  <text x="648" y="554" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="22" font-weight="700" fill="#ffd9a0">56% 할인 · 평점 4.6(54) · 2026-12-28 추적가</text>
+  <text x="64" y="612" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="700" fill="#ffd9b0">※ 모델 다름 · 쿠팡 신일 SVC-KSP35AT vs 토스 휴스톰 HV-1000 · Pa는 진공도 표기</text>
+  <rect x="64" y="636" width="1072" height="58" rx="29" fill="#ffffff" opacity="0.10"/>
+  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="18" font-weight="700" fill="#ffe8cf">오늘의픽 자체 제작 텍스트 카드 · 토스는 2026-12-28 외부 추적가 기준 · 실제 결제가 미확인(토스 앱에서 확인 필요)</text>
+</svg>
