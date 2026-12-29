@@ -38,7 +38,7 @@ PLACEHOLDER_MARK = "PLACEHOLDER"
 REQUIRED_DISCLOSURE_TOKENS = ("쿠팡 파트너스", "토스쇼핑 쉐어링크", "수수료")
 REQUIRED_JSONLD_TYPES = ("WebSite", "ItemList", "Article", "FAQPage")
 
-INLINE_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)|\*\*([^*]+)\*\*")
+INLINE_RE = re.compile(r"\[([^\]]+)\]\(((?:https?://|/)[^)\s]+)\)|\*\*([^*]+)\*\*")
 ANCHOR_TAG_RE = re.compile(r"<a\b[^>]*>", re.IGNORECASE)
 
 
