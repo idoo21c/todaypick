@@ -19,16 +19,16 @@
   <rect x="64" y="356" width="520" height="210" rx="28" fill="#ffffff"/>
   <text x="96" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#1d4ed8">쿠팡 추적가 (2026-12-31 확인)</text>
   <text x="96" y="492" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="80" font-weight="900" fill="#101827">13,900원</text>
-  <text x="96" y="534" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#334155">프리쉐 UV LED 휴대용 칫솔살균기 PA-TS700 · 로켓배송</text>
-  <text x="96" y="562" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#64748b">4.5 · 상품평 11,687 · UV LED 4개 · 140g</text>
+  <text x="96" y="534" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#334155">프리쉐 UV LED 휴대용 칫솔살균기 PA-TS700</text>
+  <text x="96" y="562" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#64748b">로켓배송 · 4.5(리뷰 11,687) · UV LED 4개 · 140g</text>
   <rect x="616" y="356" width="520" height="210" rx="28" fill="#0c1a33" stroke="#4a86d6" stroke-width="3"/>
   <text x="648" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#a9d4ff">토스쇼핑 쉐어링크</text>
   <rect x="896" y="376" width="216" height="42" rx="21" fill="#0f9d76"/>
   <text x="1004" y="405" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">칫솔살균기 5위</text>
   <text x="648" y="488" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="78" font-weight="900" fill="#ffffff">13,600원</text>
   <text x="648" y="528" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#c2dcfb">프리쉐 PA-TS700 파스텔 블루 · 무료배송</text>
-  <text x="648" y="558" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="700" fill="#a8f0c4">정가 38,000원 64% 할인 표기 · 4.6(32) · 30일 최저가</text>
+  <text x="648" y="558" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="700" fill="#a8f0c4">정가 38,000원 64% 할인 · 4.6(32) · 30일 최저가</text>
   <text x="64" y="612" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="700" fill="#d6ecff">※ 같은 모델·같은 색상 · 토스 표시가가 300원 저렴 (13,600원 vs 13,900원)</text>
   <rect x="64" y="636" width="1072" height="58" rx="29" fill="#ffffff" opacity="0.10"/>
-  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="18" font-weight="700" fill="#e2f0ff">오늘의픽 자체 제작 텍스트 카드 · 쿠팡 2026-12-31 외부 추적가 · 토스 2026-12-31 상품 API 표시가 · 실제 결제가 미확인(토스 앱 확인)</text>
+  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="17" font-weight="700" fill="#e2f0ff">오늘의픽 자체 제작 텍스트 카드 · 쿠팡 2026-12-31 외부 추적가 · 토스 2026-12-31 상품 API 표시가 · 실제 결제가 미확인(토스 앱 확인)</text>
 </svg>
