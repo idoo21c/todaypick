@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="샤오미 음파 진동 스마트 전동칫솔 MES609 쿠팡 추적가 36,700원(2026-12-31 확인)과 토스쇼핑 쉐어링크 픽 휴비딕 음파 전동 칫솔 HTB-W5 19,700원(2026-12-31 토스 상품 API 표시가)을 적은 오늘의픽 자체 제작 텍스트 카드">
+  <defs>
+    <linearGradient id="bg7a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2b33"/>
+      <stop offset="1" stop-color="#1c6e7a"/>
+    </linearGradient>
+    <linearGradient id="pill7a" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7ee0d0"/>
+      <stop offset="1" stop-color="#c9f5ec"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg7a)"/>
+  <circle cx="1050" cy="120" r="210" fill="#7ee0d0" opacity="0.16"/>
+  <circle cx="120" cy="690" r="190" fill="#c9f5ec" opacity="0.10"/>
+  <rect x="64" y="60" width="440" height="52" rx="26" fill="url(#pill7a)"/>
+  <text x="88" y="95" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="800" fill="#0b2b33">새해 첫 결심 · 구강관리</text>
+  <text x="64" y="228" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="72" font-weight="900" fill="#ffffff">전동칫솔 2종</text>
+  <text x="64" y="296" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="33" font-weight="700" fill="#c9f5ec">샤오미 MES609(화이트) vs 휴비딕 HTB-W5(화이트)</text>
+  <rect x="64" y="356" width="520" height="210" rx="28" fill="#ffffff"/>
+  <text x="96" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#0f766e">쿠팡 추적가 (2026-12-31 확인)</text>
+  <text x="96" y="492" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="80" font-weight="900" fill="#101827">36,700원</text>
+  <text x="96" y="534" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#334155">샤오미 음파 진동 스마트 전동칫솔 MES609 · 로켓배송</text>
+  <text x="96" y="562" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#64748b">IPX8 · 양치구역 인식 · 최대 180일 사용 · 상품평 32</text>
+  <rect x="616" y="356" width="520" height="210" rx="28" fill="#06252b" stroke="#3aa7b4" stroke-width="3"/>
+  <text x="648" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#9fe8df">토스쇼핑 쉐어링크</text>
+  <rect x="910" y="376" width="202" height="42" rx="21" fill="#0f9d76"/>
+  <text x="1011" y="405" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">전동칫솔 2위</text>
+  <text x="648" y="488" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="78" font-weight="900" fill="#ffffff">19,700원</text>
+  <text x="648" y="528" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#bfeee9">휴비딕 음파 전동 칫솔 HTB-W5 · 분당 48,000회</text>
+  <text x="648" y="558" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="700" fill="#a8f0c4">정가 69,000원 71% 할인 표기 · 4.8(88) · 칫솔모 2개</text>
+  <text x="64" y="612" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="700" fill="#c9f5ec">※ 서로 다른 제품 · 표시가 차이 17,000원 (토스 픽이 더 저렴) · 스펙·모드가 다릅니다</text>
+  <rect x="64" y="636" width="1072" height="58" rx="29" fill="#ffffff" opacity="0.10"/>
+  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="18" font-weight="700" fill="#dff7f2">오늘의픽 자체 제작 텍스트 카드 · 쿠팡 2026-12-31 외부 추적가 · 토스 2026-12-31 상품 API 표시가 · 실제 결제가 미확인(토스 앱 확인)</text>
+</svg>
