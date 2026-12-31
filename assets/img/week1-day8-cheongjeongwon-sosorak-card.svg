@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="청정원 순쌀 떡국떡 1kg 쿠팡 추적가 3,480원(2026-12-31 확인)과 토스쇼핑 쉐어링크 픽 소소락 우리쌀 일반미 쌀떡국떡 1kg×3 11,900원(2026-12-31 토스 상품 정보 표시가)을 적은 오늘의픽 자체 제작 텍스트 카드">
+  <defs>
+    <linearGradient id="bg8a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a1a10"/>
+      <stop offset="1" stop-color="#8a4d22"/>
+    </linearGradient>
+    <linearGradient id="pill8a" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd9a8"/>
+      <stop offset="1" stop-color="#fff1dc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg8a)"/>
+  <circle cx="1050" cy="120" r="210" fill="#ffd9a8" opacity="0.16"/>
+  <circle cx="120" cy="690" r="190" fill="#fff1dc" opacity="0.10"/>
+  <rect x="64" y="60" width="440" height="52" rx="26" fill="url(#pill8a)"/>
+  <text x="88" y="95" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="800" fill="#2a1a10">새해 첫 아침 · 떡국떡</text>
+  <text x="64" y="228" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="72" font-weight="900" fill="#ffffff">1kg 떡국떡 2종</text>
+  <text x="64" y="296" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="31" font-weight="700" fill="#ffe9cf">청정원 순쌀 떡국떡 1kg vs 소소락 우리쌀 일반미 1kg×3</text>
+  <rect x="64" y="356" width="520" height="210" rx="28" fill="#ffffff"/>
+  <text x="96" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#9a4a12">쿠팡 추적가 (2026-12-31 확인)</text>
+  <text x="96" y="492" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="80" font-weight="900" fill="#101827">3,480원</text>
+  <text x="96" y="534" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#334155">청정원 순쌀 떡국떡 1kg</text>
+  <text x="96" y="562" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#64748b">100g당 348원 · 냉장 · 쌀 99%(외국산)</text>
+  <rect x="616" y="356" width="520" height="210" rx="28" fill="#24130a" stroke="#d38b4a" stroke-width="3"/>
+  <text x="648" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#ffd9a8">토스쇼핑 쉐어링크</text>
+  <rect x="946" y="376" width="166" height="42" rx="21" fill="#0f9d76"/>
+  <text x="1029" y="405" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">떡국떡 1위</text>
+  <text x="648" y="488" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="78" font-weight="900" fill="#ffffff">11,900원</text>
+  <text x="648" y="528" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#ffe9cf">소소락 우리쌀 일반미 떡국떡 1kg×3 (3kg)</text>
+  <text x="648" y="558" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="700" fill="#a8f0c4">100g당 397원 · 쌀 99%(국내산) · 무료배송</text>
+  <text x="64" y="612" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="700" fill="#ffe9cf">※ 서로 다른 구성(1kg vs 1kg×3) · 100g당 348원 vs 397원 · 국내산 쌀은 토스 픽</text>
+  <rect x="64" y="636" width="1072" height="58" rx="29" fill="#ffffff" opacity="0.10"/>
+  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="15" font-weight="700" fill="#fff1dc">오늘의픽 자체 제작 텍스트 카드 · 쿠팡 12-31 외부 추적가 · 토스 12-31 상품 정보 표시가 · 실제 결제가 미확인(토스 앱 확인)</text>
+</svg>
