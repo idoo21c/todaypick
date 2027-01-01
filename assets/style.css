@@ -82,9 +82,26 @@ ul, ol { margin: 0 0 1.2em; padding-left: 1.25em; }
 }
 .skip-link:focus { top: 12px; color: #fff; }
 
+/* ---------- 오예스픽 패밀리 상단 네비게이션 (높이 36px, 1줄 가로 스크롤) ---------- */
+.family-nav {
+  position: sticky; top: 0; z-index: 120;
+  display: flex; align-items: center; gap: 4px;
+  height: 36px; padding: 0 10px;
+  overflow-x: auto; white-space: nowrap;
+  background: #111827;
+  scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;
+}
+.family-nav::-webkit-scrollbar { display: none; }
+.family-nav a {
+  flex: 0 0 auto; display: inline-flex; align-items: center; height: 28px; padding: 0 10px;
+  border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #D1D5DB;
+}
+.family-nav a:hover { color: #fff; }
+.family-nav a[aria-current="page"] { background: var(--brand); color: #fff; font-weight: 800; }
+
 /* ---------- Header ---------- */
 .site-header {
-  position: sticky; top: 0; z-index: 100;
+  position: sticky; top: 36px; z-index: 100;
   background: rgba(247, 244, 238, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -509,7 +526,7 @@ ul, ol { margin: 0 0 1.2em; padding-left: 1.25em; }
 }
 
 @media print {
-  .site-header, .site-footer, .copy-link, .hero-actions { display: none !important; }
+  .family-nav, .site-header, .site-footer, .copy-link, .hero-actions { display: none !important; }
   body { background: #fff; }
   .product-card, .summary-box { box-shadow: none; break-inside: avoid; }
 }
