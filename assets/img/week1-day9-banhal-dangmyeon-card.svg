@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="반할만떡 당면만두 420g 3개 쿠팡 추적가 12,190원(2027-01-02 확인)과 토스쇼핑 쉐어링크 픽 반할만떡 당면만두 420g 4개 11,700원(2027-01-02 토스 상품 정보 표시가)을 적은 오늘의픽 자체 제작 텍스트 카드">
+  <defs>
+    <linearGradient id="bg9b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a1808"/>
+      <stop offset="1" stop-color="#c06a1c"/>
+    </linearGradient>
+    <linearGradient id="pill9b" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe0b0"/>
+      <stop offset="1" stop-color="#fff5e4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg9b)"/>
+  <circle cx="1050" cy="120" r="210" fill="#ffe0b0" opacity="0.16"/>
+  <circle cx="120" cy="690" r="190" fill="#fff1dc" opacity="0.10"/>
+  <rect x="64" y="60" width="440" height="52" rx="26" fill="url(#pill9b)"/>
+  <text x="88" y="95" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="24" font-weight="800" fill="#3a1808">주말 집밥 · 당면만두</text>
+  <text x="64" y="228" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="72" font-weight="900" fill="#ffffff">당면만두 420g</text>
+  <text x="64" y="296" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="31" font-weight="700" fill="#ffe9cf">반할만떡 당면만두 — 쿠팡 420g×3개 vs 토스 420g×4개</text>
+  <rect x="64" y="356" width="520" height="210" rx="28" fill="#ffffff"/>
+  <text x="96" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#9a4a12">쿠팡 추적가 (2027-01-02 확인)</text>
+  <text x="96" y="492" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="80" font-weight="900" fill="#101827">12,190원</text>
+  <text x="96" y="530" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#334155">반할만떡 당면만두 (냉동), 420g, 3개</text>
+  <text x="96" y="556" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#64748b">100g당 967원 · 1개당 4,063원 · 로켓배송</text>
+  <rect x="616" y="356" width="520" height="210" rx="28" fill="#2b1306" stroke="#e09a4f" stroke-width="3"/>
+  <text x="648" y="404" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="26" font-weight="800" fill="#ffd9a8">토스쇼핑 쉐어링크</text>
+  <rect x="984" y="376" width="136" height="42" rx="21" fill="#0f9d76"/>
+  <text x="1052" y="405" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="900" fill="#ffffff" text-anchor="middle">군만두 2위</text>
+  <text x="648" y="488" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="78" font-weight="900" fill="#ffffff">11,700원</text>
+  <text x="648" y="528" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="600" fill="#ffe9cf">반할만떡 당면만두, 420g, 4개</text>
+  <text x="648" y="558" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="21" font-weight="700" fill="#a8f0c4">100g당 696원 · 1개당 2,925원 · 무료배송</text>
+  <text x="64" y="612" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="23" font-weight="700" fill="#ffe9cf">※ 구성 수량이 다릅니다(쿠팡 3개 vs 토스 4개) · 100g당 967원 vs 696원</text>
+  <rect x="64" y="636" width="1072" height="58" rx="29" fill="#ffffff" opacity="0.10"/>
+  <text x="92" y="672" font-family="system-ui, -apple-system, 'Noto Sans KR', sans-serif" font-size="15" font-weight="700" fill="#fff1dc">오늘의픽 자체 제작 텍스트 카드 · 쿠팡 01-02 외부 추적가 · 토스 01-02 상품 정보 표시가 · 실제 결제가 미확인(토스 앱 확인)</text>
+</svg>
