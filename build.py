@@ -1112,6 +1112,11 @@ def render_page(
         extra_google_token = str(extra_google_token or "").strip()
         if extra_google_token:
             head_parts.append(f'<meta name="google-site-verification" content="{attr(extra_google_token)}">')
+    # 새 사이트 속성 등록용 추가 네이버 서치어드바이저 소유확인 토큰(기존 naverSiteVerification 태그는 그대로 유지)
+    for extra_naver_token in cfg.get("naverSiteVerificationExtra") or []:
+        extra_naver_token = str(extra_naver_token or "").strip()
+        if extra_naver_token:
+            head_parts.append(f'<meta name="naver-site-verification" content="{attr(extra_naver_token)}">')
     if canonical:
         head_parts.append(f'<link rel="canonical" href="{attr(canonical_url)}">')
     if page_type == "article":
@@ -2350,6 +2355,11 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
             extra_tag = f'<meta name="google-site-verification" content="{attr(extra_google_token)}">'
             if extra_google_token and extra_tag not in index_text:
                 errors.append(f"index.html: google-site-verification 보조 메타 태그 누락 ({extra_google_token[:8]}…)")
+        for extra_naver_token in cfg.get("naverSiteVerificationExtra") or []:
+            extra_naver_token = str(extra_naver_token or "").strip()
+            extra_tag = f'<meta name="naver-site-verification" content="{attr(extra_naver_token)}">'
+            if extra_naver_token and extra_tag not in index_text:
+                errors.append(f"index.html: naver-site-verification 보조 메타 태그 누락 ({extra_naver_token[:8]}…)")
 
     # Cloudflare Web Analytics beacon (only when configured)
     wa_token = str(cfg.get("cloudflareWebAnalyticsToken") or "").strip()
@@ -2472,6 +2482,9 @@ def print_report(result: dict, ok: bool, errors: list[str], stats: dict) -> None
     extra_google_count = len([t for t in (cfg.get("googleSiteVerificationExtra") or []) if str(t or "").strip()])
     if extra_google_count:
         verif.append(f"Google 보조 {extra_google_count}개")
+    extra_naver_count = len([t for t in (cfg.get("naverSiteVerificationExtra") or []) if str(t or "").strip()])
+    if extra_naver_count:
+        verif.append(f"Naver 보조 {extra_naver_count}개")
     print(f"소유확인 메타: {' · '.join(verif)}")
     wa_token = str(cfg.get("cloudflareWebAnalyticsToken") or "").strip()
     if wa_token and CLOUDFLARE_BEACON_TOKEN_RE.match(wa_token):
