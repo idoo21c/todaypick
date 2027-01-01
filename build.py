@@ -2080,7 +2080,9 @@ def validate(result: dict) -> tuple[bool, list[str], dict]:
         if "@import" in css_text or "fonts.googleapis" in css_text or "fonts.gstatic" in css_text:
             errors.append("assets/style.css에 외부 폰트/import가 포함되어 있습니다.")
 
-    html_files = sorted(out_dir.rglob("*.html"))
+    # Google 소유확인 HTML 파일(static/google<16hex>.html)은 사이트 페이지가 아니므로 페이지 검증에서 제외한다.
+    google_verify_re = re.compile(r"^google[0-9a-f]{16}\.html$")
+    html_files = sorted(p for p in out_dir.rglob("*.html") if not google_verify_re.match(p.name))
     stats["html_pages"] = len(html_files)
     draft_slugs = [p["slug"] for p in posts if p.get("status", "draft") != "published"]
 
