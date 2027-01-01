@@ -368,11 +368,12 @@ def site_header(cfg: dict, active: str | None = None, exact: bool = False) -> st
     links.append(f'<a href="/about/" class="{about_classes}"{about_aria}>소개</a>')
     return f"""
 <nav class="family-nav" aria-label="오예스픽 패밀리 사이트">
-  <a href="https://ohyespick.com">오예스픽</a>
-  <a href="https://today.ohyespick.com" aria-current="page">오늘의픽</a>
-  <a href="https://ready.ohyespick.com">비상픽</a>
-  <a href="https://safe.ohyespick.com">안심픽</a>
-  <a href="https://sos.ohyespick.com">SOS픽</a>
+  <a href="https://ohyespick.com"><span class="fam-n">오예스픽</span><span class="fam-s">불교굿즈</span></a>
+  <a href="https://today.ohyespick.com" aria-current="page"><span class="fam-n">오늘의픽</span><span class="fam-s">쿠팡vs토스</span></a>
+  <a href="https://ready.ohyespick.com"><span class="fam-n">비상픽</span><span class="fam-s">72시간대비</span></a>
+  <a href="https://safe.ohyespick.com"><span class="fam-n">안심픽</span><span class="fam-s">안전용품</span></a>
+  <a href="https://sos.ohyespick.com"><span class="fam-n">SOS픽</span><span class="fam-s">비상용품</span></a>
+  <a href="https://power.ohyespick.com"><span class="fam-n">전력픽</span><span class="fam-s">대기전력</span></a>
 </nav>
 <header class="site-header">
   <div class="container header-inner">
